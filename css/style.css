@@ -343,3 +343,18 @@ body.edit-mode .edit-only { display: inline-flex !important; }
   opacity: 0; transform: translateY(14px); pointer-events: none; transition: all 0.25s;
 }
 .toast.show { opacity: 1; transform: translateY(0); }
+
+/* Footer */
+.site-footer {
+  text-align: center;
+  padding: 20px 16px 28px;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 16px;
+}
+.site-footer strong {
+  color: var(--accent);
+  font-weight: 800;
+  letter-spacing: 0.3px;
+}
