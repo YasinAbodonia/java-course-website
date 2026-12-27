@@ -1,0 +1,152 @@
+{
+  "siteTitle": "منصة شرح المواد الدراسية",
+  "siteSubtitle": "فيديوهات شرح، ملخصات، وملفات المواد في مكان واحد",
+  "adminPasswordHash": "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270",
+  "subjects": [
+    {
+      "id": "java-fundamentals",
+      "name": "Java Programming Fundamentals",
+      "subtitle": "منهج البرمجة بالكامل (Ch 1–7 + Labs 00 & 01)",
+      "icon": "{J}",
+      "color": "#38bdf8",
+      "examUrl": "mock_exam.html",
+      "examLabel": "📝 افتح محاكي الامتحان (ساعتين)",
+      "episodes": [
+        {
+          "id": "java-ep-1",
+          "num": 1,
+          "title": "Episode 1: Intro to Computers & Java",
+          "sub": "Chapter 1 + Lab 00 — Hardware, JVM/JRE/JDK, HelloWorld, Escape Sequences & 3 Error Types",
+          "durEn": "2.5 min",
+          "durAr": "6.8 min",
+          "enSrc": "videos/en/Episode_01_Intro_To_Java_And_Lab00_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_01_Intro_To_Java_And_Lab00.mp4",
+          "topics": [
+            "CPU & RAM (Volatile)",
+            "Compiler (javac) vs JVM",
+            "JDK / JRE / JVM",
+            "print vs println",
+            "Escape Sequences (\\n \\t \\\\)",
+            "Syntax / Runtime / Logic Errors"
+          ],
+          "tip": "تريكة امتحان: الكومبايلر javac بيحوّل .java لـ .class (Bytecode). وقسمة 9 / 5 بتدي 1 (Logic Error)، أما 1 / 0 فـ Runtime Error!"
+        },
+        {
+          "id": "java-ep-2",
+          "num": 2,
+          "title": "Episode 2: Variables, Data Types & Operators",
+          "sub": "Chapter 2 + Lab 01 — Identifiers, Primitive Types, Scanner, %, ++/-- & Type Casting",
+          "durEn": "2.6 min",
+          "durAr": "5.8 min",
+          "enSrc": "videos/en/Episode_02_Variables_DataTypes_Operators_And_Lab01_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_02_Variables_DataTypes_Operators_And_Lab01.mp4",
+          "topics": [
+            "IPO & SDLC",
+            "Identifiers (Case-Sensitive)",
+            "8 Primitive Types",
+            "One Scanner Object",
+            "Integer Division & %",
+            "++i vs i++ & Casting"
+          ],
+          "tip": "تريكة امتحان: Void (كابيتال V) ينفع كاسم متغير! و (int)3.9 بتقص الكسر وتدي 3 مش 4. وأكبر int لو زودت عليه 1 بيلف لسالب (Overflow)."
+        },
+        {
+          "id": "java-ep-3",
+          "num": 3,
+          "title": "Episode 3: Selections (if, else & switch)",
+          "sub": "Chapter 3 — Booleans, Dangling else, Short-Circuit (&& / ||), switch & Precedence",
+          "durEn": "2.0 min",
+          "durAr": "5.6 min",
+          "enSrc": "videos/en/Episode_03_Selections_If_Switch_Logic_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_03_Selections_If_Switch_Logic.mp4",
+          "topics": [
+            "6 Relational Ops (== vs =)",
+            "Multi-way else-if",
+            "Dangling else Rule",
+            "Short-Circuit && / || vs & / |",
+            "switch Fall-through & break",
+            "Ternary (? :) & Precedence"
+          ],
+          "tip": "تريكة امتحان: && و || مش بينفذوا الطرف التاني لو النتيجة اتحسمت، عكس & و |! والـ switch مش بتقبل double أو float."
+        },
+        {
+          "id": "java-ep-4",
+          "num": 4,
+          "title": "Episode 4: Math, Characters & Strings",
+          "sub": "Chapter 4 — Math Static Methods, char/ASCII/Unicode, String Methods & printf",
+          "durEn": "1.8 min",
+          "durAr": "5.2 min",
+          "enSrc": "videos/en/Episode_04_Math_Characters_Strings_Printf_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_04_Math_Characters_Strings_Printf.mp4",
+          "topics": [
+            "Math.floor / ceil / rint / round",
+            "Math.random()",
+            "ASCII ('0'=48, 'A'=65, 'a'=97)",
+            "String.equals() vs ==",
+            "substring(a, b) & indexOf()",
+            "printf (%-10.2f)"
+          ],
+          "tip": "تريكة امتحان: Math.floor(-2.1) = -3.0، و Math.rint(2.5) = 2.0 (الزوجي الأقرب!). وقارن النصوص بـ equals() مش ==، و substring(0, k) تقف عند k-1."
+        },
+        {
+          "id": "java-ep-5",
+          "num": 5,
+          "title": "Episode 5: Loops & Nested Loops ★ (سؤال كود!)",
+          "sub": "Chapter 5 — for/while/do-while, Sentinel Value, Nested Loops Patterns, break & continue",
+          "durEn": "1.7 min",
+          "durAr": "4.5 min",
+          "enSrc": "videos/en/Episode_05_Loops_While_For_Nested_Break_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_05_Loops_While_For_Nested_Break.mp4",
+          "topics": [
+            "for vs while vs do-while",
+            "Sentinel Value",
+            "Nested Loops (Rows × Cols)",
+            "Multiplication Table & Patterns",
+            "break vs continue",
+            "GCD & Prime Numbers"
+          ],
+          "tip": "سؤال كود مؤكد! في الـ Nested Loops: الحلقة الخارجية = الصفوف، الداخلية = الأعمدة، وأوعى تنسى System.out.println() بعد الحلقة الداخلية!"
+        },
+        {
+          "id": "java-ep-6",
+          "num": 6,
+          "title": "Episode 6: Methods, Call Stack & Scope",
+          "sub": "Chapter 6 — Method Signature, Pass by Value, Overloading, Ambiguity & Scope",
+          "durEn": "1.7 min",
+          "durAr": "4.5 min",
+          "enSrc": "videos/en/Episode_06_Methods_CallStack_Overloading_Scope_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_06_Methods_CallStack_Overloading_Scope.mp4",
+          "topics": [
+            "Method Signature",
+            "Formal vs Actual Parameters",
+            "Call Stack & Pass by Value",
+            "Method Overloading",
+            "Ambiguous Invocation",
+            "Local Variable Scope"
+          ],
+          "tip": "تريكة امتحان: الـ Method Signature لا يشمل الـ Return Type! وفي الـ Scope: ممنوع تعريف نفس المتغير في Nested Block لكن ينفع في حلقتين منفصلتين."
+        },
+        {
+          "id": "java-ep-7",
+          "num": 7,
+          "title": "Episode 7: Single-Dimensional Arrays ★ (سؤال كود!)",
+          "sub": "Chapter 7 — Creation, Operations, Stack vs Heap, Linear/Binary Search, Selection Sort & CLI args",
+          "durEn": "2.3 min",
+          "durAr": "5.1 min",
+          "enSrc": "videos/en/Episode_07_Single_Dimensional_Arrays_Search_Sort_EN_ARSub.mp4",
+          "arSrc": "videos/ar/Episode_07_Single_Dimensional_Arrays_Search_Sort.mp4",
+          "topics": [
+            "0-Based Index & .length",
+            "Sum, Avg, Max & Reverse",
+            "Stack vs Heap (Reference)",
+            "System.arraycopy()",
+            "Binary Search (-insPoint - 1)",
+            "Selection Sort & CLI args"
+          ],
+          "tip": "سؤال كود مؤكد! ابدأ max = arr[0] (مش 0!)، واستخدم > لأصغر index، وافتكر إن تعديل Array جوه Method بيغيّر الأصلية في الـ Heap!"
+        }
+      ],
+      "files": []
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة شرح المواد الدراسية — Course Platform</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <div class="brand">
+      <div id="brand-icon" class="brand-icon">{J}</div>
+      <div>
+        <h1 id="brand-title">Java Programming Fundamentals</h1>
+        <p id="brand-sub">منصة مراجعة المنهج بالكامل</p>
+      </div>
+    </div>
+    <div class="hdr-actions">
+      <div id="lang-toggle" class="lang-toggle" title="تبديل لغة الفيديو">
+        <button id="btn-en" class="active" onclick="setTrack('en')">English + ترجمة عربي</button>
+        <button id="btn-ar" onclick="setTrack('ar')">شرح مصري</button>
+      </div>
+      <a id="exam-link-btn" href="mock_exam.html" target="_blank" class="pill-btn primary">📝 افتح محاكي الامتحان (ساعتين)</a>
+      <button id="edit-mode-btn" class="pill-btn" onclick="openPasswordModal()">🔒 وضع التعديل</button>
+    </div>
+  </header>
+
+  <!-- Admin Edit Bar (visible only in Edit Mode) -->
+  <div id="admin-bar" class="admin-bar">
+    <div class="admin-bar-left">
+      <span class="admin-badge">🛠️ وضع التعديل مفعّل</span>
+      <span id="unsaved-badge" class="unsaved-badge">● يوجد تعديلات لم تُنشر بعد</span>
+      <span id="pending-uploads-badge" class="unsaved-badge" style="border-color: var(--accent); color: var(--accent); background: rgba(56,189,248,0.14);"></span>
+    </div>
+    <div class="admin-bar-actions">
+      <button class="pill-btn sm primary" onclick="openSubjectModal()">+ مادة جديدة</button>
+      <button class="pill-btn sm" onclick="openSubjectModal(currentSubjectId)">✏️ تعديل المادة</button>
+      <button class="pill-btn sm success" onclick="openEpisodeModal()">+ فيديو شرح</button>
+      <button class="pill-btn sm success" onclick="openFileModal()">+ ملف للمادة</button>
+      <button class="pill-btn sm warn" onclick="openPublishModal()">☁️ نشر على GitHub / Vercel</button>
+      <button class="pill-btn sm" onclick="exportCoursesJson()">⬇️ تحميل courses.json</button>
+      <button class="pill-btn sm" onclick="openChangePasswordModal()">🔑 تغيير الباسورد</button>
+      <button class="pill-btn sm danger" onclick="discardDraft()">↺ تجاهل</button>
+      <button class="pill-btn sm danger" onclick="exitEditMode()">🚪 خروج</button>
+    </div>
+  </div>
+
+  <!-- Subjects Navigation Bar -->
+  <nav id="subjects-bar" class="subjects-bar" aria-label="المواد الدراسية"></nav>
+
+  <!-- Main Content -->
+  <main class="layout">
+    <!-- Main Column: Player + Notes + Files -->
+    <div>
+      <div class="player-card">
+        <div id="video-wrap" class="video-wrap">
+          <video id="video-player" controls preload="metadata"></video>
+        </div>
+        <div id="player-meta" class="player-meta">
+          <div class="ep-header-row">
+            <div>
+              <span id="cur-badge" class="ep-badge">Episode 1</span>
+              <h2 id="cur-title" class="ep-title"></h2>
+              <div id="cur-sub" class="ep-sub"></div>
+            </div>
+            <button id="mark-watched-btn" class="pill-btn" onclick="toggleWatchedCurrent()">○ علّم كـ تمت المشاهدة</button>
+          </div>
+          <div class="controls-row">
+            <div id="speed-group" class="speed-group">
+              <span>السرعة:</span>
+              <button class="speed-btn" onclick="setSpeed(0.75, this)">0.75x</button>
+              <button class="speed-btn active" onclick="setSpeed(1, this)">1x</button>
+              <button class="speed-btn" onclick="setSpeed(1.25, this)">1.25x</button>
+              <button class="speed-btn" onclick="setSpeed(1.5, this)">1.5x</button>
+              <button class="speed-btn" onclick="setSpeed(2, this)">2x</button>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="prev-ep-btn" class="pill-btn" onclick="goEp(currentEpIdx - 1)">الحلقة السابقة</button>
+              <button id="next-ep-btn" class="pill-btn primary" onclick="goEp(currentEpIdx + 1)">الحلقة التالية ←</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Episode Cheat Sheet -->
+      <div id="notes-card" class="section-card">
+        <div class="section-head">
+          <div class="section-title">📌 أهم نقاط الحلقة دي للامتحان</div>
+        </div>
+        <div id="cur-topics" class="topics-tags"></div>
+        <div id="cur-tip" class="exam-tip-box"></div>
+      </div>
+
+      <!-- Subject Files & Attachments -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title blue">📂 ملفات ومذكرات المادة</div>
+          <button class="pill-btn sm success edit-only" onclick="openFileModal()">+ إضافة ملف</button>
+        </div>
+        <div id="files-grid" class="files-grid"></div>
+      </div>
+    </div>
+
+    <!-- Sidebar Playlist -->
+    <aside class="sidebar">
+      <div class="sb-head">
+        <h2 id="sb-title">قائمة الحلقات</h2>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="prog-text" class="prog-text">0 / 0</span>
+          <button class="pill-btn sm success edit-only" onclick="openEpisodeModal()">+ فيديو</button>
+        </div>
+      </div>
+      <div class="prog-bar"><div id="prog-fill" class="prog-fill"></div></div>
+      <div id="ep-list" class="ep-list"></div>
+    </aside>
+  </main>
+
+  <!-- Modal 1: Password Login -->
+  <div id="modal-password" class="modal-backdrop">
+    <div class="modal" style="max-width: 420px;">
+      <div class="modal-head">
+        <h3>🔒 الدخول لوضع التعديل</h3>
+        <button class="modal-close" onclick="closeModal('modal-password')">&times;</button>
+      </div>
+      <form onsubmit="submitPassword(event)">
+        <div class="modal-body">
+          <div class="field">
+            <label for="admin-pass-input">كلمة السر (Password)</label>
+            <input id="admin-pass-input" type="password" placeholder="أدخل كلمة سر الأدمن..." required autocomplete="current-password" />
+            <small>تقدر تغير كلمة السر في أي وقت من داخل وضع التعديل.</small>
+          </div>
+          <div id="pass-error" class="err-text">❌ كلمة السر غير صحيحة، حاول مرة أخرى.</div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn" onclick="closeModal('modal-password')">إلغاء</button>
+          <button type="submit" class="pill-btn primary">دخول</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Add / Edit Subject -->
+  <div id="modal-subject" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-subject-title">+ إضافة مادة جديدة</h3>
+        <button class="modal-close" onclick="closeModal('modal-subject')">&times;</button>
+      </div>
+      <form onsubmit="saveSubject(event)">
+        <input type="hidden" id="sub-edit-id" />
+        <div class="modal-body">
+          <div class="field">
+            <label for="sub-name">اسم المادة *</label>
+            <input id="sub-name" type="text" placeholder="مثال: Data Structures & Algorithms" required />
+          </div>
+          <div class="field">
+            <label for="sub-subtitle">وصف مختصر للمادة</label>
+            <input id="sub-subtitle" type="text" placeholder="مثال: شرح المنهج بالكامل + ملخصات وامتحانات" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="sub-icon">أيقونة / رمز (حرفين أو إيموجي)</label>
+              <input id="sub-icon" type="text" maxlength="6" placeholder="مثال: DS أو 💻" />
+            </div>
+            <div class="field">
+              <label for="sub-color">لون المادة</label>
+              <input id="sub-color" type="color" value="#38bdf8" style="height:42px; padding:4px;" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="sub-exam-url">رابط الامتحان التجريبي (اختياري)</label>
+              <input id="sub-exam-url" type="text" placeholder="مثال: mock_exam.html أو رابط خارجي" />
+            </div>
+            <div class="field">
+              <label for="sub-exam-label">نص زرار الامتحان</label>
+              <input id="sub-exam-label" type="text" placeholder="📝 افتح محاكي الامتحان" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot" style="justify-content: space-between;">
+          <button id="delete-subject-btn" type="button" class="pill-btn danger" style="display:none;" onclick="deleteCurrentSubject()">🗑️ حذف المادة</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="pill-btn" onclick="closeModal('modal-subject')">إلغاء</button>
+            <button type="submit" class="pill-btn primary">حفظ المادة</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Add / Edit Video Episode -->
+  <div id="modal-episode" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-ep-title">+ إضافة فيديو شرح</h3>
+        <button class="modal-close" onclick="closeModal('modal-episode')">&times;</button>
+      </div>
+      <form onsubmit="saveEpisode(event)">
+        <input type="hidden" id="ep-edit-idx" />
+        <div class="modal-body">
+          <div class="field">
+            <label for="ep-title">عنوان الفيديو / الحلقة *</label>
+            <input id="ep-title" type="text" placeholder="مثال: Lecture 1: Introduction & Basics" required />
+          </div>
+          <div class="field">
+            <label for="ep-sub">وصف الحلقة (الشابتر / المواضيع)</label>
+            <input id="ep-sub" type="text" placeholder="مثال: Chapter 1 — شرح الأساسيات وحل أمثلة" />
+          </div>
+
+          <div class="upload-box">
+            <label style="font-size:13px; font-weight:700; color:var(--accent);">📤 ارفع فيديو من جهازك (اختياري — يُرفع تلقائياً عند النشر على GitHub)</label>
+            <input id="ep-file-upload" type="file" accept="video/mp4,video/webm,video/ogg" onchange="handleVideoFilePick(this)" />
+            <small id="ep-upload-status" style="color:var(--muted);">مناسب للفيديوهات حتى 25 ميجا. للفيديوهات الأكبر استخدم رابط YouTube (Unlisted) أو Google Drive بالأسفل.</small>
+          </div>
+
+          <div class="field">
+            <label for="ep-src-main">رابط أو مسار الفيديو الأساسي *</label>
+            <input id="ep-src-main" type="text" placeholder="رابط YouTube أو Google Drive أو MP4 أو videos/..." required />
+            <small>يدعم: روابط YouTube، روابط Google Drive، روابط MP4 مباشرة، أو مسار محلي مثل <code>videos/en/ep1.mp4</code></small>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="ep-dur-main">مدة الفيديو (اختياري)</label>
+              <input id="ep-dur-main" type="text" placeholder="مثال: 15 min" />
+            </div>
+            <div class="field">
+              <label for="ep-src-ar">رابط فيديو بديل / شرح مصري (اختياري)</label>
+              <input id="ep-src-ar" type="text" placeholder="اتركه فاضي لو فيديو واحد فقط" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="ep-topics">أهم النقاط (افصل بينهم بفاصلة ,)</label>
+            <input id="ep-topics" type="text" placeholder="مثال: Variables, Loops, Arrays" />
+          </div>
+          <div class="field">
+            <label for="ep-tip">ملاحظة / تريكة امتحان (اختياري)</label>
+            <textarea id="ep-tip" placeholder="اكتب ملخص سريع أو تريكة مهمة للامتحان..."></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn" onclick="closeModal('modal-episode')">إلغاء</button>
+          <button type="submit" class="pill-btn primary">حفظ الفيديو</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: Add / Edit Study File -->
+  <div id="modal-file" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modal-file-title">+ إضافة ملف للمادة</h3>
+        <button class="modal-close" onclick="closeModal('modal-file')">&times;</button>
+      </div>
+      <form onsubmit="saveStudyFile(event)">
+        <input type="hidden" id="file-edit-idx" />
+        <div class="modal-body">
+          <div class="field">
+            <label for="file-title">اسم الملف *</label>
+            <input id="file-title" type="text" placeholder="مثال: ملخص شابتر 1 PDF أو شيت مسائل" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="file-type">نوع الملف</label>
+              <select id="file-type">
+                <option value="pdf">📕 PDF</option>
+                <option value="ppt">📊 PowerPoint / Slides</option>
+                <option value="doc">📘 Word / ملخص</option>
+                <option value="code">💻 Code / كود</option>
+                <option value="zip">🗜️ ملف مضغوط ZIP</option>
+                <option value="link">🔗 رابط خارجي</option>
+                <option value="other">📄 ملف آخر</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="file-size">الحجم (اختياري)</label>
+              <input id="file-size" type="text" placeholder="مثال: 2.4 MB" />
+            </div>
+          </div>
+
+          <div class="upload-box">
+            <label style="font-size:13px; font-weight:700; color:var(--accent);">📤 ارفع ملف من جهازك (PDF / PPT / DOCX / ZIP / Code)</label>
+            <input id="study-file-upload" type="file" onchange="handleStudyFilePick(this)" />
+            <small id="study-file-status" style="color:var(--muted);">هيتم حفظ الملف في فولدر <code>files/</code> ورفعه على GitHub تلقائياً عند النشر (حتى 25 ميجا).</small>
+          </div>
+
+          <div class="field">
+            <label for="file-url">رابط أو مسار الملف *</label>
+            <input id="file-url" type="text" placeholder="رابط Google Drive أو رابط مباشر أو files/summary.pdf" required />
+          </div>
+          <div class="field">
+            <label for="file-desc">وصف مختصر (اختياري)</label>
+            <input id="file-desc" type="text" placeholder="مثال: سلايدات المحاضرة + أهم الأسئلة" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn" onclick="closeModal('modal-file')">إلغاء</button>
+          <button type="submit" class="pill-btn primary">حفظ الملف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Change Admin Password -->
+  <div id="modal-change-pass" class="modal-backdrop">
+    <div class="modal" style="max-width: 440px;">
+      <div class="modal-head">
+        <h3>🔑 تغيير كلمة سر وضع التعديل</h3>
+        <button class="modal-close" onclick="closeModal('modal-change-pass')">&times;</button>
+      </div>
+      <form onsubmit="saveNewPassword(event)">
+        <div class="modal-body">
+          <div class="field">
+            <label for="new-pass-1">كلمة السر الجديدة *</label>
+            <input id="new-pass-1" type="password" minlength="4" placeholder="4 حروف أو أرقام على الأقل" required />
+          </div>
+          <div class="field">
+            <label for="new-pass-2">تأكيد كلمة السر الجديدة *</label>
+            <input id="new-pass-2" type="password" minlength="4" placeholder="أعد كتابة كلمة السر" required />
+          </div>
+          <div id="change-pass-err" class="err-text"></div>
+          <div class="info-box warn">
+            بعد تغيير كلمة السر، اضغط <b>نشر على GitHub / Vercel</b> (أو حمّل <code>courses.json</code> واعمل git push) عشان الباسورد الجديد يشتغل للكل.
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="pill-btn" onclick="closeModal('modal-change-pass')">إلغاء</button>
+          <button type="submit" class="pill-btn primary">تحديث كلمة السر</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6: Publish to GitHub / Vercel -->
+  <div id="modal-publish" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>☁️ نشر التعديلات على GitHub & Vercel</h3>
+        <button class="modal-close" onclick="closeModal('modal-publish')">&times;</button>
+      </div>
+      <form onsubmit="publishToGitHub(event)">
+        <div class="modal-body">
+          <div class="info-box">
+            لما تضغط <b>نشر الآن</b>، الموقع هيرفع ملف <code>data/courses.json</code> وأي ملفات/فيديوهات رفعتها مباشرة على الـ Repo في GitHub، و <b>Vercel</b> هيحدث الموقع أوتوماتيك خلال ~20 ثانية لكل الطلاب!
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="gh-owner">اسم حساب GitHub (Username) *</label>
+              <input id="gh-owner" type="text" placeholder="مثال: ahmed-dev" required />
+            </div>
+            <div class="field">
+              <label for="gh-repo">اسم الـ Repository *</label>
+              <input id="gh-repo" type="text" placeholder="مثال: java-course-website" required />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="gh-branch">الـ Branch</label>
+              <input id="gh-branch" type="text" value="main" required />
+            </div>
+            <div class="field">
+              <label for="gh-token">GitHub Personal Access Token *</label>
+              <input id="gh-token" type="password" placeholder="ghp_xxxxxxxxxxxx" required />
+            </div>
+          </div>
+          <small style="color:var(--muted); line-height:1.5;">
+            🔒 التوكن بيتحفظ في متصفحك أنت بس (<code>localStorage</code>) ومش بيتبعت ولا بيتخزن في الكود أبداً.
+            تقدر تعمله من GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens (بصلاحية Contents: Read &amp; Write للـ Repo ده).
+          </small>
+          <div id="publish-status" class="info-box warn" style="display:none;"></div>
+        </div>
+        <div class="modal-foot" style="justify-content: space-between;">
+          <button type="button" class="pill-btn" onclick="exportCoursesJson()">⬇️ تحميل JSON يدوي</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="pill-btn" onclick="closeModal('modal-publish')">إلغاء</button>
+            <button id="publish-submit-btn" type="submit" class="pill-btn primary">🚀 نشر التعديلات الآن</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
