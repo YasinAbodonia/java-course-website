@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Java Exam Drills V2 — Output Trace, Spot the Bug, Flashcards & Coding (100% Offline)</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #0f172a; --card: #131e36; --border: #243554;
+      --text: #f1f5f9; --muted: #94a3b8; --code: #7dd3fc;
+      --primary: #a78bfa; --primary-fg: #090617;
+      --accent: #38bdf8; --ok: #34d399; --warn: #fbbf24; --err: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 12px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .badge { font-size: 11px; font-weight: 800; color: var(--primary); letter-spacing: 0.4px; }
+    h1 { font-size: 19px; font-weight: 800; margin-top: 2px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      white-space: nowrap; padding: 9px 13px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .hidden { display: none !important; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 11px; padding: 9px 14px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.sm { padding: 6px 10px; font-size: 12px; }
+    .btn:disabled { opacity: 0.4; }
+    pre {
+      background: #080e1c; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 13px; color: var(--code); overflow-x: auto; margin: 10px 0; line-height: 1.55;
+    }
+    .input-row { display: flex; gap: 8px; margin-top: 10px; }
+    input[type="text"] {
+      flex: 1; background: var(--surface); border: 2px solid var(--border); border-radius: 11px;
+      padding: 11px 13px; color: var(--text); font-family: Consolas, monospace; font-size: 15px;
+    }
+    input[type="text"]:focus { outline: none; border-color: var(--primary); }
+    .fb {
+      margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.5;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .fb.ok { border-color: var(--ok); background: rgba(52,211,153,0.12); }
+    .fb.bad { border-color: var(--err); background: rgba(251,113,133,0.12); }
+    .bug-line {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: #080e1c; color: var(--code);
+      font-family: Consolas, monospace; font-size: 13px; cursor: pointer; margin-bottom: 6px;
+      display: flex; gap: 10px;
+    }
+    .bug-line:hover { border-color: var(--primary); }
+    .bug-line.ok { border-color: var(--ok); background: rgba(52,211,153,0.16); color: #fff; }
+    .bug-line.bad { border-color: var(--err); background: rgba(251,113,133,0.16); }
+    .flashcard {
+      min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      text-align: center; cursor: pointer; border: 2px solid var(--primary);
+      background: linear-gradient(145deg, #131e36, #0d1528); border-radius: 18px; padding: 24px;
+    }
+    .fc-q { font-size: 19px; font-weight: 800; color: #fff; margin-top: 8px; }
+    .fc-a { font-size: 15px; color: var(--ok); margin-top: 14px; font-weight: 600; line-height: 1.6; }
+    .fc-ar { font-size: 13px; color: var(--warn); margin-top: 8px; direction: rtl; }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      background: rgba(167,139,250,0.16); color: var(--primary);
+    }
+    .code-item { margin-bottom: 14px; border-bottom: 1px solid var(--border); padding-bottom: 14px; }
+    .code-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card row-between" style="flex-wrap:wrap;">
+      <div>
+        <div class="badge">100% OFFLINE • MOBILE READY • DIFFERENT QUESTION FORMATS</div>
+        <h1>Java Interactive Drills (V2)</h1>
+        <div class="sub">Predict Output • Spot the Bug • Flashcards • 6 Coding Blueprints</div>
+      </div>
+      <div class="pill" id="streak-pill">Score: 0</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-m="trace">1. Predict Output (12)</button>
+      <button class="tab" data-m="bug">2. Spot the Bug (8)</button>
+      <button class="tab" data-m="flash">3. Flashcards (16)</button>
+      <button class="tab" data-m="blue">4. Coding Blueprints (6)</button>
+    </div>
+
+    <!-- MODE 1: PREDICT OUTPUT (Type exact answer!) -->
+    <div id="m-trace" class="card">
+      <div class="row-between">
+        <span class="badge" id="tr-ch">Chapter 2</span>
+        <span class="sub" id="tr-pos" style="font-family:Consolas,monospace;">1 / 12</span>
+      </div>
+      <div style="font-size:16px;font-weight:700;margin-top:6px;">What is the EXACT output printed by this Java code?</div>
+      <pre id="tr-code"></pre>
+      <div class="input-row">
+        <input id="tr-in" type="text" placeholder="Type output here..." autocomplete="off" />
+        <button id="tr-check" class="btn primary">Check</button>
+      </div>
+      <div style="margin-top:8px;">
+        <button id="tr-show" class="btn sm">Show Answer</button>
+      </div>
+      <div id="tr-fb" class="fb hidden"></div>
+      <div class="row-between" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <button id="tr-prev" class="btn">← Prev</button>
+        <button id="tr-next" class="btn primary">Next →</button>
+      </div>
+    </div>
+
+    <!-- MODE 2: SPOT THE BUG (Tap the buggy line!) -->
+    <div id="m-bug" class="card hidden">
+      <div class="row-between">
+        <span class="badge" id="bg-ch">Chapter 1</span>
+        <span class="sub" id="bg-pos" style="font-family:Consolas,monospace;">1 / 8</span>
+      </div>
+      <div style="font-size:16px;font-weight:700;margin:6px 0 10px;" id="bg-prompt">Tap the line that contains the bug / exam trap:</div>
+      <div id="bg-lines"></div>
+      <div id="bg-fb" class="fb hidden"></div>
+      <div class="row-between" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);">
+        <button id="bg-prev" class="btn">← Prev</button>
+        <button id="bg-next" class="btn primary">Next →</button>
+      </div>
+    </div>
+
+    <!-- MODE 3: TAP-TO-FLIP FLASHCARDS -->
+    <div id="m-flash" class="card hidden">
+      <div class="row-between" style="margin-bottom:10px;">
+        <span class="badge" id="fc-ch">Chapter 1</span>
+        <span class="sub" id="fc-pos" style="font-family:Consolas,monospace;">1 / 16</span>
+      </div>
+      <div class="flashcard" id="fc-box">
+        <div class="sub" id="fc-hint">Tap card to reveal answer</div>
+        <div class="fc-q" id="fc-q"></div>
+        <div class="fc-a hidden" id="fc-a"></div>
+        <div class="fc-ar hidden" id="fc-ar"></div>
+      </div>
+      <div class="row-between" style="margin-top:14px;">
+        <button id="fc-prev" class="btn">← Prev</button>
+        <button id="fc-flip" class="btn primary">Flip Card</button>
+        <button id="fc-next" class="btn">Next →</button>
+      </div>
+    </div>
+
+    <!-- MODE 4: 6 CODING BLUEPRINTS (3 Nested Loops + 3 Arrays) -->
+    <div id="m-blue" class="card hidden">
+      <div class="badge" style="margin-bottom:8px;">EXAM CODING CHEAT SHEET — 3 NESTED LOOPS + 3 ARRAYS</div>
+      <div id="blue-list"></div>
+    </div>
+  </div>
+
+  <script>
+    let score = 0;
+    const $ = id => document.getElementById(id);
+    function addScore() { score++; $("streak-pill").textContent = `Score: ${score}`; }
+
+    // Tabs
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+      document.querySelectorAll(".tab").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      ["trace","bug","flash","blue"].forEach(m => $(`m-${m}`).classList.toggle("hidden", b.dataset.m !== m));
+    });
+
+    // 1. PREDICT OUTPUT (12 questions)
+    const TRACES = [
+      {ch:"Ch 2 • Integer Division", code:"System.out.println(5 / 2 + \" \" + 5 % 2);", ans:"2 1", exp:"5 / 2 = 2 (integer division), 5 % 2 = 1 (remainder)."},
+      {ch:"Ch 2 • Postincrement", code:"int i = 10;\nint a = 10 * i++;\nSystem.out.println(a + \" \" + i);", ans:"100 11", exp:"i++ uses 10 first (a = 100), then increments i to 11."},
+      {ch:"Ch 2 • Casting", code:"int x = (int) 3.9;\nSystem.out.println(x);", ans:"3", exp:"Casting double to int truncates the decimal part (no rounding)."},
+      {ch:"Ch 3 • Short-Circuit &&", code:"int x = 1;\nboolean b = (1 > x) && (1 > x++);\nSystem.out.println(x);", ans:"1", exp:"(1 > 1) is false, so && skips the right side. x stays 1."},
+      {ch:"Ch 3 • Non-Short-Circuit &", code:"int x = 1;\nboolean b = (1 > x) & (1 > x++);\nSystem.out.println(x);", ans:"2", exp:"Single & evaluates BOTH sides, so x++ increments x to 2!"},
+      {ch:"Ch 3 • Precedence", code:"System.out.println(3 + 4 * 4 > 5 * (4 + 3) - 1);", ans:"false", exp:"3+16=19, 5*7-1=34, 19 > 34 is false."},
+      {ch:"Ch 4 • Math Rounding", code:"System.out.println(Math.rint(2.5) + \" \" + Math.floor(-2.1));", ans:"2.0 -3.0", exp:"rint(2.5) picks even 2.0; floor(-2.1) rounds down to -3.0."},
+      {ch:"Ch 4 • char & String", code:"String s = \"Kim Jones\";\nint k = s.indexOf(' ');\nSystem.out.println(s.substring(0, k));", ans:"Kim", exp:"Space is at index 3; substring(0, 3) returns \"Kim\"."},
+      {ch:"Ch 5 • break", code:"int sum = 0, n = 0;\nwhile (n < 20) {\n  n++; sum += n;\n  if (sum >= 10) break;\n}\nSystem.out.println(n + \" \" + sum);", ans:"4 10", exp:"1+2+3+4 = 10 -> breaks immediately at n=4, sum=10."},
+      {ch:"Ch 5 • Nested Loop Count", code:"int c = 0;\nfor (int i = 1; i <= 3; i++)\n  for (int j = 1; j <= i; j++)\n    c++;\nSystem.out.println(c);", ans:"6", exp:"i=1 (1) + i=2 (2) + i=3 (3) = 6 iterations."},
+      {ch:"Ch 7 • Stack vs Heap", code:"int[] a = {10, 20, 30};\nint[] b = a;\nb[0] = 99;\nSystem.out.println(a[0]);", ans:"99", exp:"b and a point to the SAME array in the Heap! Changing b[0] changes a[0]."},
+      {ch:"Ch 7 • Binary Search", code:"char[] c = {'a','c','g','x','y','z'};\nSystem.out.println(java.util.Arrays.binarySearch(c, 't'));", ans:"-4", exp:"'t' fits at index 3 -> returns -insertionPoint - 1 = -3 - 1 = -4."}
+    ];
+    let trI = 0, trDone = {};
+    function renderTrace() {
+      const it = TRACES[trI];
+      $("tr-ch").textContent = it.ch;
+      $("tr-pos").textContent = `${trI+1} / ${TRACES.length}`;
+      $("tr-code").textContent = it.code;
+      $("tr-in").value = "";
+      $("tr-fb").className = "fb hidden";
+      $("tr-prev").disabled = trI === 0;
+      $("tr-next").disabled = trI === TRACES.length - 1;
+    }
+    $("tr-check").onclick = () => {
+      const it = TRACES[trI];
+      const u = $("tr-in").value.trim().replace(/\s+/g, " ");
+      const ok = u.toLowerCase() === it.ans.toLowerCase();
+      if (ok && !trDone[trI]) { trDone[trI] = true; addScore(); }
+      $("tr-fb").className = "fb " + (ok ? "ok" : "bad");
+      $("tr-fb").innerHTML = `<strong>${ok ? "✓ Exact Match!" : "✗ Not quite"}</strong> — Expected: <code>${it.ans}</code><br/>${it.exp}`;
+    };
+    $("tr-show").onclick = () => {
+      const it = TRACES[trI];
+      $("tr-fb").className = "fb ok";
+      $("tr-fb").innerHTML = `<strong>Answer:</strong> <code>${it.ans}</code><br/>${it.exp}`;
+    };
+    $("tr-prev").onclick = () => { if (trI > 0) { trI--; renderTrace(); } };
+    $("tr-next").onclick = () => { if (trI < TRACES.length - 1) { trI++; renderTrace(); } };
+
+    // 2. SPOT THE BUG (8 questions)
+    const BUGS = [
+      { ch:"Ch 1 • Syntax Error", lines:["public class Welcome {","  public static main(String[] args) {","    System.out.println(\"Hello\");","  }"], bad:1, exp:"Missing return type 'void' before main! Must be: public static void main(String[] args)." },
+      { ch:"Ch 2 • Identifier Rule", lines:["int Max_Num = 5;","int Void = 10;","double Part20% = 2.5;","double radius = 3.0;"], bad:2, exp:"Part20% is invalid because '%' is not allowed in Java identifiers." },
+      { ch:"Ch 3 • Semicolon Trap", lines:["double radius = -5;","if (radius >= 0);","{","  System.out.println(radius * radius * 3.14);","}"], bad:1, exp:"Semicolon after if (radius >= 0); ends the if statement early (Logic Error)!" },
+      { ch:"Ch 4 • String Comparison", lines:["String s1 = input.nextLine();","String s2 = input.nextLine();","if (s1 == s2)","  System.out.println(\"Same!\");"], bad:2, exp:"Never compare String contents with ==! Use s1.equals(s2)." },
+      { ch:"Ch 5 • do-while Semicolon", lines:["int i = 0;","do {","  System.out.println(i++);","} while (i < 5)"], bad:3, exp:"A do-while loop MUST end with a semicolon: } while (i < 5);" },
+      { ch:"Ch 6 • Missing Return Path", lines:["public static int sign(int n) {","  if (n > 0) return 1;","  else if (n == 0) return 0;","  else if (n < 0) return -1;","}"], bad:3, exp:"Last branch must be 'else return -1;' so the compiler knows all paths return an int!" },
+      { ch:"Ch 6 • Nested Scope Error", lines:["public static void demo() {","  int x = 1;","  for (int i = 0; i < 5; i++) {","    int x = 0;","  }","}"], bad:3, exp:"Cannot redeclare local variable 'x' inside a nested block when 'x' is already declared outside!" },
+      { ch:"Ch 7 • Shorthand Array Split", lines:["double[] myList;","myList = {1.9, 2.9, 3.4};","System.out.println(myList.length);"], bad:1, exp:"Shorthand { } initializer MUST be on the same line as declaration: double[] myList = {1.9, 2.9, 3.4};" }
+    ];
+    let bgI = 0, bgDone = {};
+    function renderBug() {
+      const it = BUGS[bgI];
+      $("bg-ch").textContent = it.ch;
+      $("bg-pos").textContent = `${bgI+1} / ${BUGS.length}`;
+      $("bg-fb").className = "fb hidden";
+      const box = $("bg-lines"); box.innerHTML = "";
+      it.lines.forEach((ln, li) => {
+        const b = document.createElement("button");
+        b.className = "bug-line";
+        b.innerHTML = `<span style="color:var(--muted)">${li+1}</span><span>${ln}</span>`;
+        b.onclick = () => {
+          const ok = li === it.bad;
+          if (ok && !bgDone[bgI]) { bgDone[bgI] = true; addScore(); }
+          box.querySelectorAll(".bug-line").forEach((el, k) => {
+            if (k === it.bad) el.classList.add("ok");
+            else if (k === li && !ok) el.classList.add("bad");
+          });
+          $("bg-fb").className = "fb " + (ok ? "ok" : "bad");
+          $("bg-fb").innerHTML = `<strong>${ok ? "✓ Bug Found!" : "✗ Look at line " + (it.bad+1)}</strong><br/>${it.exp}`;
+        };
+        box.appendChild(b);
+      });
+      $("bg-prev").disabled = bgI === 0;
+      $("bg-next").disabled = bgI === BUGS.length - 1;
+    }
+    $("bg-prev").onclick = () => { if (bgI > 0) { bgI--; renderBug(); } };
+    $("bg-next").onclick = () => { if (bgI < BUGS.length - 1) { bgI++; renderBug(); } };
+
+    // 3. FLASHCARDS (16 rapid cards)
+    const CARDS = [
+      {ch:"Ch 1", q:"JVM vs JRE vs JDK", a:"JVM runs bytecode. JRE = JVM + libraries. JDK = JRE + compiler (javac) & dev tools.", ar:"JVM تشغّل البايت كود • JRE فيها JVM + مكتبات • JDK فيها JRE + الكومبايلر"},
+      {ch:"Ch 1", q:"3 Types of Errors", a:"Syntax (compiler), Runtime (crash, e.g. 1/0), Logic (runs but wrong answer, e.g. 9/5).", ar:"Syntax بيكشفها الكومبايلر • Runtime توقف البرنامج • Logic نتيجة غلط"},
+      {ch:"Ch 2", q:"Identifier Rules", a:"Letters, digits, _ and $ ONLY. Cannot start with a digit. Case-sensitive. No keywords.", ar:"حروف وأرقام و _ و $ فقط • لا يبدأ برقم • حساس لحالة الحروف"},
+      {ch:"Ch 2", q:"Integer Overflow", a:"2147483647 + 1 wraps around to -2147483648 without any error.", ar:"تزويد 1 على أكبر int بيلف ويرجع سالب"},
+      {ch:"Ch 2", q:"++i vs i++", a:"++i increments FIRST then uses new value. i++ uses OLD value first then increments.", ar:"++i تزوّد الأول • i++ تستخدم القديم الأول"},
+      {ch:"Ch 3", q:"Short-Circuit (&&, ||) vs (&, |)", a:"&& and || skip right side if left side decides result. & and | ALWAYS evaluate both.", ar:"&& و || ممكن ما ينفذوش اليمين • & و | بينفذوا الطرفين دايماً"},
+      {ch:"Ch 3", q:"Dangling else Rule", a:"else ALWAYS matches the nearest unmatched if in the same block. Use { } to force outer if.", ar:"الـ else بتتبع أقرب if ليها إلا لو حطيت أقواس { }"},
+      {ch:"Ch 3", q:"switch Rules", a:"Allows char, byte, short, int (NOT double/float). Case values must be constants. Use break!", ar:"لا تقبل double/float • نسيان break يعمل Fall-through"},
+      {ch:"Ch 4", q:"Math.ceil / floor / rint / round", a:"ceil(-2.1)=-2.0 | floor(-2.1)=-3.0 | rint(2.5)=2.0 (even!) | round(2.6)=3 (long).", ar:"floor لتحت • ceil لفوق • rint عند .5 تختار الزوجي"},
+      {ch:"Ch 4", q:"ASCII Codes to Memorize", a:"'0'-'9' = 48..57 | 'A'-'Z' = 65..90 | 'a'-'z' = 97..122.", ar:"الصفر 48 • A كابيتال 65 • a سمول 97"},
+      {ch:"Ch 4", q:"substring(a, b) & indexOf()", a:"substring(a, b) goes from a to b-1 (b excluded). indexOf returns -1 if not found.", ar:"substring بتقف عند b-1 • indexOf ترجع -1 لو مش موجود"},
+      {ch:"Ch 5", q:"break vs continue", a:"break exits the entire loop immediately. continue skips only the current iteration.", ar:"break تخرج بره اللوب • continue تعدّي لفة واحدة بس"},
+      {ch:"Ch 6", q:"Method Signature", a:"Method Name + Parameter List ONLY (does NOT include return type!).", ar:"اسم الدالة + قائمة الـ Parameters فقط (بدون Return Type)"},
+      {ch:"Ch 6", q:"Pass by Value", a:"Primitives pass a COPY -> changes inside method do NOT affect main.", ar:"في المتغيرات الأساسية بيتبعت نسخة فالأصل مش بيتغير"},
+      {ch:"Ch 7", q:"Arrays: Stack vs Heap", a:"Array lives in Heap; Stack holds reference. Passing an array lets the method modify the original!", ar:"المصفوفة في الـ Heap فتعديلها جوه Method بيسمّع في الأصلية"},
+      {ch:"Ch 7", q:"Binary Search Not-Found Formula", a:"Array MUST be sorted! If not found, returns (-insertionPoint - 1).", ar:"لازم تكون مرتبة • لو مش موجود ترجع (-مكان الإدراج - 1)"}
+    ];
+    let fcI = 0, fcOpen = false;
+    function renderFlash() {
+      const it = CARDS[fcI]; fcOpen = false;
+      $("fc-ch").textContent = it.ch;
+      $("fc-pos").textContent = `${fcI+1} / ${CARDS.length}`;
+      $("fc-q").textContent = it.q;
+      $("fc-a").textContent = it.a;
+      $("fc-ar").textContent = it.ar;
+      $("fc-a").classList.add("hidden");
+      $("fc-ar").classList.add("hidden");
+      $("fc-hint").textContent = "Tap card to reveal answer";
+    }
+    function flipCard() {
+      fcOpen = !fcOpen;
+      $("fc-a").classList.toggle("hidden", !fcOpen);
+      $("fc-ar").classList.toggle("hidden", !fcOpen);
+      $("fc-hint").textContent = fcOpen ? "Tap to hide" : "Tap card to reveal answer";
+    }
+    $("fc-box").onclick = flipCard;
+    $("fc-flip").onclick = flipCard;
+    $("fc-prev").onclick = () => { fcI = (fcI - 1 + CARDS.length) % CARDS.length; renderFlash(); };
+    $("fc-next").onclick = () => { fcI = (fcI + 1) % CARDS.length; renderFlash(); };
+
+    // 4. 6 CODING BLUEPRINTS (3 Nested Loops + 3 Arrays)
+    const BLUEPRINTS = [
+      { t:"Nested Loop #1: Multiplication Table (1 to 9)", code:`for (int i = 1; i <= 9; i++) {\n  for (int j = 1; j <= 9; j++) {\n    System.out.printf("%4d", i * j);\n  }\n  System.out.println();\n}` },
+      { t:"Nested Loop #2: Increasing & Inverted Star/Number Triangle", code:`// Increasing (1..i):\nfor (int i = 1; i <= n; i++) {\n  for (int j = 1; j <= i; j++) System.out.print(j + " ");\n  System.out.println();\n}\n// Inverted (n down to 1):\nfor (int i = n; i >= 1; i--) {\n  for (int j = 1; j <= i; j++) System.out.print("* ");\n  System.out.println();\n}` },
+      { t:"Nested Loop #3: First 50 Prime Numbers (10 per line)", code:`int count = 0, number = 2;\nwhile (count < 50) {\n  boolean isPrime = true;\n  for (int d = 2; d <= number / 2; d++) {\n    if (number % d == 0) { isPrime = false; break; }\n  }\n  if (isPrime) {\n    count++;\n    System.out.printf("%4d", number);\n    if (count % 10 == 0) System.out.println();\n  }\n  number++;\n}` },
+      { t:"Array #1: Read n Numbers, Average, Max & Count Above Average", code:`double[] a = new double[n];\ndouble sum = 0;\nfor (int i = 0; i < a.length; i++) { a[i] = input.nextDouble(); sum += a[i]; }\ndouble avg = sum / n, max = a[0];\nint maxIdx = 0, above = 0;\nfor (int i = 0; i < a.length; i++) {\n  if (a[i] > max) { max = a[i]; maxIdx = i; }\n  if (a[i] > avg) above++;\n}` },
+      { t:"Array #2: Reverse an Array (Return New Array) & Shift Left", code:`// Reverse:\nint[] rev = new int[list.length];\nfor (int i = 0, j = rev.length - 1; i < list.length; i++, j--)\n  rev[j] = list[i];\n\n// Shift Left by 1:\ndouble temp = a[0];\nfor (int i = 1; i < a.length; i++) a[i - 1] = a[i];\na[a.length - 1] = temp;` },
+      { t:"Array #3: Linear Search, Binary Search & Selection Sort", code:`// Selection Sort:\nfor (int i = 0; i < list.length - 1; i++) {\n  double min = list[i]; int minIdx = i;\n  for (int j = i + 1; j < list.length; j++) {\n    if (list[j] < min) { min = list[j]; minIdx = j; }\n  }\n  if (minIdx != i) { list[minIdx] = list[i]; list[i] = min; }\n}` }
+    ];
+    const bl = $("blue-list");
+    BLUEPRINTS.forEach((bp, i) => {
+      bl.innerHTML += `
+        <div class="code-item">
+          <div class="row-between">
+            <strong style="font-size:14px;">${bp.t}</strong>
+            <button class="btn sm" onclick="document.getElementById('bp-${i}').classList.toggle('hidden')">Toggle Code</button>
+          </div>
+          <pre id="bp-${i}">${bp.code}</pre>
+        </div>`;
+    });
+
+    renderTrace();
+    renderBug();
+    renderFlash();
+  </script>
+</body>
+</html>

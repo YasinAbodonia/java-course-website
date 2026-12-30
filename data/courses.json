@@ -147,6 +147,214 @@
         }
       ],
       "files": []
+    },
+    {
+      "id": "business-administration-132",
+      "name": "Business administration",
+      "subtitle": "شرح منهج إدارة الأعمال بالكامل (Ch 1, 2, 5, 6, 7, 8 + Quiz)",
+      "icon": "B",
+      "color": "#38bdf8",
+      "examUrl": "files/business-administration-132/1798591570614_Business_Administration_2Hr_Quiz.html",
+      "examLabel": "📝 افتح محاكي امتحان Business (ساعتين)",
+      "episodes": [
+        {
+          "id": "business-administration-132-ep-1798590477995",
+          "num": 1,
+          "title": "Chapter 1 — Introduction to Business",
+          "sub": "Chapter 1 — شرح المنظمات الربحية وغير الربحية، السلع والخدمات، الحاجة والرغبة والطلب، المعادلة المالية، والابتكار والحصة السوقية",
+          "enSrc": "videos/business-administration-132/1798590342443_22607415-a59a-4127-b8ac-76d6ace2df30.mp4",
+          "arSrc": "",
+          "durEn": "7 min",
+          "durAr": "7 min",
+          "topics": [
+            "Organizations",
+            "NPOs vs Profit-Seeking",
+            "Goods & Services",
+            "Pure Services",
+            "Needs Wants & Demand",
+            "Revenues Expenses & Profits",
+            "Market Share",
+            "4 Types of Innovation"
+          ],
+          "tip": "تريكة امتحان: الرغبات (Wants) تختلف حسب Social Class & Culture فقط، والطلب (Demand) = Need + Want + Purchasing Power. وفرّق بين Disruptive Innovation (إتاحة منتج غالي للعامة زي Online Encyclopedias) و Radical Innovation (تغيير الصناعة بالكامل زي Amazon و Netflix)."
+        },
+        {
+          "id": "business-administration-132-ep-1798590604793",
+          "num": 2,
+          "title": "Chapter 2 — The Organization & Its Environment",
+          "sub": "Chapter 2 — شرح بيئة الأعمال الداخلية والخارجية (بيئة المهام والبيئة العامة)، التكنولوجيا والتجارة الإلكترونية، وعوامل الإنتاج الخمسة",
+          "enSrc": "videos/business-administration-132/1798590526313_2.mp4",
+          "arSrc": "",
+          "durEn": "7 min",
+          "durAr": "7 min",
+          "topics": [
+            "Business Environment",
+            "Internal Environment",
+            "Board of Directors & CEO",
+            "Task Environment",
+            "General Environment",
+            "Productivity & E-Commerce",
+            "Identity Theft",
+            "Factors of Production"
+          ],
+          "tip": "تريكة امتحان: أهم عاملين من عوامل الإنتاج هما Entrepreneurship & Knowledge (وليس Land أو Labor أو Capital؛ مثال روسيا غنية بالأرض وفقيرة نسبياً، واليابان فقيرة بالموارد وغنية جداً). وتذكّر أن Task Environment هي الطبقة الأولى وتأثيرها مباشر."
+        },
+        {
+          "id": "business-administration-132-ep-1798590813241",
+          "num": 3,
+          "title": "Chapter 5 — Business Ethics & Social Responsibility",
+          "sub": "Chapter 5 — شرح أخلاقيات الأعمال ومصادرها، أنواع الإدارة الأخلاقية، فئات أصحاب المصلحة الستة، مجالات ومواقف المسؤولية الاجتماعية",
+          "enSrc": "videos/business-administration-132/1798590796943_5.mp4",
+          "arSrc": "",
+          "durEn": "7 min",
+          "durAr": "7 min",
+          "topics": [
+            "Business Ethics",
+            "Sources of Ethics",
+            "Moral Immoral & Amoral Management",
+            "6 Stakeholders",
+            "Consumer Rights",
+            "Price Floor & Ceiling",
+            "Collusion",
+            "Whistleblower",
+            "Insider Trading",
+            "4 Stances of SR",
+            "Lobbying"
+          ],
+          "tip": "تريكة امتحان: عائد Debt Holders هو Interest، بينما عائد Stockholders هو Dividends + Capital Gains. واحفظ ترتيب مواقف المسؤولية الاجتماعية من الأدنى للأعلى: Obstructionist ← Defensive (الحد الأدنى القانوني فقط) ← Accommodative (أكثر من القانون لو طُلب منها) ← Proactive."
+        },
+        {
+          "id": "business-administration-132-ep-1798590850513",
+          "num": 4,
+          "title": "Chapter 6 — Human Resources Management",
+          "sub": "Chapter 6 — شرح تخطيط الموارد البشرية، الاستقطاب الداخلي والخارجي، الاختيار، التدريب والتطوير، تقييم الأداء، أنظمة الأجور، وتحليل الوظائف",
+          "enSrc": "videos/business-administration-132/1798590837210_6.mp4",
+          "arSrc": "",
+          "durEn": "6 min",
+          "durAr": "6 min",
+          "topics": [
+            "HR Planning",
+            "Internal vs External Recruitment",
+            "Promotion & Transfers",
+            "Selection",
+            "Training vs Development",
+            "Performance Appraisal",
+            "6 Pay Systems",
+            "Fringe Benefits",
+            "Job Analysis",
+            "Flexible Scheduling"
+          ],
+          "tip": "تريكة امتحان: Job Analysis هو حجر الزاوية (Cornerstone of HRM) ويُجرى قبل الوظائف الخمس. وفرّق بين Training (قصير الأجل و Job-oriented) و Development (طويل الأجل و Career-oriented)، وبين Profit Sharing (مكافأة على أرباح الشركة) و Gain Sharing (مكافأة على تحقيق أهداف كالجودة أو رضا العملاء)."
+        },
+        {
+          "id": "business-administration-132-ep-1798590878579",
+          "num": 5,
+          "title": "Chapter 7 — Production Management",
+          "sub": "Chapter 7 — شرح الإنتاج والمنفعة الشكلية، المدخلات، نظام المخزون JIT، وفئات تخطيط الإنتاج الخمس (الطاقة، الموقع، الترتيب، الجودة، الأساليب)",
+          "enSrc": "videos/business-administration-132/1798590866307_7.mp4",
+          "arSrc": "",
+          "durEn": "5 min",
+          "durAr": "5 min",
+          "topics": [
+            "Production & Form Utility",
+            "Goods vs Services Production",
+            "Inputs",
+            "Purchasing Distribution & Maintenance",
+            "JIT Inventory Control",
+            "Capacity & Location Planning",
+            "4 Facility Layouts",
+            "Quality & Methods Planning"
+          ],
+          "tip": "تريكة امتحان: وظيفة الإنتاج تقدم Form Utility وتُمارَس في شركات السلع والخدمات معاً (مثل البنوك والمستشفيات). احفظ أمثلة الـ 4 Layouts: Assembly Line (السيارات والمعلبات)، Process (الأثاث)، Fixed Position (المباني والكباري والسدود)، Module (الرقائق الإلكترونية Micro-chips)."
+        },
+        {
+          "id": "business-administration-132-ep-1798590913033",
+          "num": 6,
+          "title": "Chapter 8 — Marketing Management",
+          "sub": "Chapter 8 — شرح الفرق بين التسويق والبيع، مراحل تطور التسويق الأربعة، والمزيج التسويقي 4Ps (المنتج، التسعير، التوزيع، والترويج)",
+          "enSrc": "videos/business-administration-132/1798590899941_8.mp4",
+          "arSrc": "",
+          "durEn": "8 min",
+          "durAr": "8 min",
+          "topics": [
+            "Marketing vs Selling",
+            "4 Marketing Eras",
+            "Marketing Mix 4Ps",
+            "Consumer & Generic Products",
+            "4 Service Characteristics",
+            "Skimming vs Penetration Pricing",
+            "Direct vs Indirect Channels",
+            "Promotion Mix"
+          ],
+          "tip": "تريكة امتحان: التسويق يركز على Buyer (Customer Satisfaction) بينما البيع يركز على Seller (Sales Volume). وخصائص الخدمات 4 (أشهر تريكة: تخفيض أسعار الفنادق خارج الموسم بسبب Perishability). وأعلى أداة تنشيط مبيعات فاعلية وتكلفة هي Samples، و Toys في Happy Meal مثال على Premiums."
+        }
+      ],
+      "files": [
+        {
+          "id": "file-1798590981386",
+          "title": "Introduction_to_Business-_Lecture_1",
+          "type": "pdf",
+          "size": "822 KB",
+          "url": "files/business-administration-132/1798590957475_Introduction_to_Business-_Lecture_1.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591008642",
+          "title": "BA 2026- Lecture2",
+          "type": "pdf",
+          "size": "851 KB",
+          "url": "files/business-administration-132/1798591007103_BA_2026-_Lecture2.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591033889",
+          "title": "BA 2026- Lecture3",
+          "type": "pdf",
+          "size": "943 KB",
+          "url": "files/business-administration-132/1798591032767_BA_2026-_Lecture3.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591042345",
+          "title": "Chapter 5",
+          "type": "pdf",
+          "size": "228 KB",
+          "url": "files/business-administration-132/1798591041047_Chapter_5.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591050122",
+          "title": "Chapter 6",
+          "type": "pdf",
+          "size": "183 KB",
+          "url": "files/business-administration-132/1798591049091_Chapter_6.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591058121",
+          "title": "Chapter 7",
+          "type": "pdf",
+          "size": "167 KB",
+          "url": "files/business-administration-132/1798591056877_Chapter_7.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591065442",
+          "title": "Chapter 8",
+          "type": "pdf",
+          "size": "241 KB",
+          "url": "files/business-administration-132/1798591064393_Chapter_8.pdf",
+          "description": ""
+        },
+        {
+          "id": "file-1798591647161",
+          "title": "Business_Administratio_Quiz",
+          "type": "link",
+          "size": "60 KB",
+          "url": "files/business-administration-132/1798591570614_Business_Administration_2Hr_Quiz.html",
+          "description": "دا كويز نفس عدد الاساله بتاعه الفاينل"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Java Final Mock Exam — Offline Mobile (60 MCQ + 40 T/F + 2 Coding)</title>
+  <style>
+    :root {
+      --bg: #070b14; --surface: #0f172a; --card: #131e36; --border: #243554;
+      --text: #f1f5f9; --muted: #94a3b8; --code: #7dd3fc;
+      --primary: #38bdf8; --primary-fg: #060913;
+      --sec: #1e293b; --ok: #34d399; --warn: #fbbf24; --err: #fb7185;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Tahoma, Arial, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.5; padding: 12px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+    }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .badge { font-size: 11px; font-weight: 700; color: var(--primary); }
+    h1 { font-size: 19px; font-weight: 800; margin-top: 2px; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .timer-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 6px 10px; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .timer-val { font-family: Consolas, monospace; font-weight: 800; font-size: 15px; color: var(--primary); }
+    .timer-val.low { color: var(--err); }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 11px; padding: 9px 13px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .btn.sm { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+    .tab {
+      white-space: nowrap; padding: 9px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: var(--primary-fg); border-color: var(--primary); }
+    .hidden { display: none !important; }
+
+    .meta-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+    .nav-grid {
+      display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-top: 10px;
+    }
+    @media (max-width: 480px) { .nav-grid { grid-template-columns: repeat(8, 1fr); } }
+    .nav-cell {
+      height: 30px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); font-family: Consolas, monospace;
+      font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .nav-cell.ans { background: rgba(56,189,248,0.2); border-color: var(--primary); color: var(--text); }
+    .nav-cell.ok { background: rgba(52,211,153,0.22); border-color: var(--ok); color: var(--text); }
+    .nav-cell.bad { background: rgba(251,113,133,0.22); border-color: var(--err); color: var(--text); }
+    .nav-cell.cur { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    .q-title { font-size: 16px; font-weight: 700; margin: 10px 0 12px; line-height: 1.5; }
+    pre {
+      background: #080e1c; border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; font-family: Consolas, 'Courier New', monospace;
+      font-size: 12.5px; color: var(--code); overflow-x: auto; margin-bottom: 12px; line-height: 1.5;
+    }
+    .opts { display: flex; flex-direction: column; gap: 9px; }
+    .opt {
+      width: 100%; text-align: left; padding: 12px 13px; border-radius: 12px;
+      border: 2px solid var(--border); background: var(--surface); color: var(--text);
+      display: flex; align-items: center; gap: 10px; font-size: 14px; cursor: pointer;
+    }
+    .opt.sel { border-color: var(--primary); background: rgba(56,189,248,0.14); }
+    .opt.ok { border-color: var(--ok); background: rgba(52,211,153,0.16); }
+    .opt.bad { border-color: var(--err); background: rgba(251,113,133,0.16); }
+    .opt.dim { opacity: 0.55; }
+    .opt-ltr {
+      width: 28px; height: 28px; min-width: 28px; border-radius: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-family: Consolas, monospace; font-weight: 800; font-size: 12px;
+    }
+    .exp {
+      margin-top: 12px; padding: 12px; border-radius: 12px; font-size: 13px; line-height: 1.55;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .exp.ok { border-color: var(--ok); background: rgba(52,211,153,0.1); }
+    .exp.bad { border-color: var(--err); background: rgba(251,113,133,0.1); }
+    .foot-nav {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    textarea {
+      width: 100%; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; color: var(--text);
+      font-family: Consolas, monospace; font-size: 13px; margin: 10px 0;
+    }
+    .score-big { font-size: 38px; font-weight: 900; font-family: Consolas, monospace; color: var(--primary); margin: 8px 0; }
+    .ch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 10px; }
+    .ch-row {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card top-bar">
+      <div>
+        <div class="badge">100% OFFLINE • MOBILE READY • JAVA CH 1–7</div>
+        <h1>Java Final Mock Exam (V1)</h1>
+        <div class="sub">60 MCQ • 40 True/False • 2 Coding • 2 Hours</div>
+      </div>
+      <div class="controls">
+        <div class="timer-box">
+          <span id="timer-val" class="timer-val">02:00:00</span>
+          <button id="timer-btn" class="btn sm">Pause</button>
+        </div>
+        <button id="mode-btn" class="btn sm">Mode: <span id="mode-txt" style="color:var(--primary)">Exam</span></button>
+        <button id="submit-btn" class="btn primary sm">Submit Exam</button>
+      </div>
+    </div>
+
+    <div class="meta-row">
+      <div class="tabs">
+        <button class="tab active" data-t="mcq">MCQ (60)</button>
+        <button class="tab" data-t="tf">True/False (40)</button>
+        <button class="tab" data-t="code">Coding (2)</button>
+        <button class="tab hidden" data-t="rep" id="rep-tab">Report</button>
+      </div>
+      <div style="font-family:Consolas,monospace;font-weight:700;">
+        <span id="ans-cnt">0</span>/100
+      </div>
+    </div>
+
+    <!-- Objective Section -->
+    <div id="obj-sec" class="wrap" style="padding:0;">
+      <div class="card" style="padding:12px;">
+        <div class="meta-row">
+          <strong id="sec-lbl">Part 1: MCQ</strong>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span id="sec-pos" style="font-family:Consolas,monospace;">1/60</span>
+            <button id="nav-toggle" class="btn sm">Hide Grid</button>
+          </div>
+        </div>
+        <div id="nav-grid" class="nav-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="meta-row">
+          <span id="q-badge" class="badge" style="font-family:Consolas,monospace;">MCQ #1</span>
+          <span id="q-ch">Chapter 1</span>
+        </div>
+        <div id="q-txt" class="q-title"></div>
+        <pre id="q-code" class="hidden"></pre>
+        <div id="q-opts" class="opts"></div>
+        <div id="q-exp" class="exp hidden"></div>
+        <div class="foot-nav">
+          <button id="prev-btn" class="btn">← Prev</button>
+          <button id="next-btn" class="btn primary">Next →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Coding Section -->
+    <div id="code-sec" class="wrap hidden" style="padding:0;">
+      <div class="card">
+        <div class="badge">CODING Q1 • NESTED LOOPS (CHAPTER 5)</div>
+        <div class="q-title">Write a Java program that reads an integer n and uses nested for loops to print a number triangle AND each row's sum:</div>
+        <pre>Enter n: 5
+1               | Sum = 1
+1 2             | Sum = 3
+1 2 3           | Sum = 6
+1 2 3 4         | Sum = 10
+1 2 3 4 5       | Sum = 15</pre>
+        <textarea rows="8" placeholder="// Write your Java code here..."></textarea>
+        <button class="btn primary sm" onclick="document.getElementById('s1').classList.toggle('hidden')">Show / Hide Model Solution</button>
+        <pre id="s1" class="hidden" style="margin-top:10px;border-color:var(--ok);">import java.util.Scanner;
+public class NumberPattern {
+  public static void main(String[] args) {
+    Scanner input = new Scanner(System.in);
+    int n = input.nextInt();
+    for (int i = 1; i &lt;= n; i++) {
+      int sum = 0;
+      for (int j = 1; j &lt;= i; j++) {
+        System.out.print(j + " ");
+        sum += j;
+      }
+      System.out.println("| Sum = " + sum);
+    }
+  }
+}</pre>
+      </div>
+
+      <div class="card">
+        <div class="badge">CODING Q2 • SINGLE-DIMENSIONAL ARRAYS (CHAPTER 7)</div>
+        <div class="q-title">Write a Java program that reads n double scores into an array, then prints: (1) Average, (2) Max score &amp; its smallest index, (3) Count above average, (4) Scores in reverse order.</div>
+        <textarea rows="10" placeholder="// Write your Java code here..."></textarea>
+        <button class="btn primary sm" onclick="document.getElementById('s2').classList.toggle('hidden')">Show / Hide Model Solution</button>
+        <pre id="s2" class="hidden" style="margin-top:10px;border-color:var(--ok);">import java.util.Scanner;
+public class AnalyzeScores {
+  public static void main(String[] args) {
+    Scanner input = new Scanner(System.in);
+    int n = input.nextInt();
+    double[] scores = new double[n];
+    double sum = 0;
+    for (int i = 0; i &lt; scores.length; i++) {
+      scores[i] = input.nextDouble();
+      sum += scores[i];
+    }
+    double avg = sum / n;
+    double max = scores[0];
+    int maxIdx = 0, above = 0;
+    for (int i = 0; i &lt; scores.length; i++) {
+      if (scores[i] &gt; max) { max = scores[i]; maxIdx = i; }
+      if (scores[i] &gt; avg) above++;
+    }
+    System.out.println("Avg: " + avg + " | Max: " + max + " at " + maxIdx + " | Above: " + above);
+    for (int i = scores.length - 1; i &gt;= 0; i--)
+      System.out.print(scores[i] + " ");
+  }
+}</pre>
+      </div>
+    </div>
+
+    <!-- Report Section -->
+    <div id="rep-sec" class="card hidden" style="text-align:center;">
+      <div class="badge">EXAM RESULTS</div>
+      <div id="rep-score" class="score-big">0 / 100</div>
+      <div class="sub" id="rep-sub"></div>
+      <div id="ch-bd" class="ch-grid" style="text-align:left;"></div>
+      <div style="margin-top:16px;display:flex;justify-content:center;gap:10px;">
+        <button class="btn primary" onclick="setTab('mcq')">Review Answers</button>
+        <button class="btn" onclick="resetAll()">Retake Exam</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MCQ = [
+      {ch:1,q:"Which part is the 'brain' of the computer that runs instructions?",o:["Hard Disk","CPU","RAM","Bus"],a:1,e:"CPU retrieves and executes instructions from memory."},
+      {ch:1,q:"One byte equals how many bits?",o:["4","8","16","32"],a:1,e:"1 byte = 8 bits (0s and 1s)."},
+      {ch:1,q:"Which tool translates the entire source file before running?",o:["Interpreter","Assembler","Compiler","Editor"],a:2,e:"A compiler translates the whole file; an interpreter runs line by line."},
+      {ch:1,q:"Running 'javac Welcome.java' creates which file?",o:["Welcome.exe","Welcome.class","Welcome.obj","Welcome.txt"],a:1,e:"javac compiles .java into bytecode stored in .class."},
+      {ch:1,q:"Which package contains JRE plus developer tools like javac?",o:["JVM","JRE","JDK","API"],a:2,e:"JDK = JRE + compiler & dev tools."},
+      {ch:1,q:"What type of error is System.out.println(1 / 0); ?",o:["Syntax error","Runtime error","Logic error","No error"],a:1,e:"Dividing an int by 0 crashes at runtime (Runtime error)."},
+      {ch:1,q:"Writing (9 / 5) * 35 + 32 instead of (9.0 / 5) * 35 + 32 is a:",o:["Syntax error","Runtime error","Logic error","Compiler error"],a:2,e:"It runs without crashing but outputs the wrong number (67 instead of 95.0)."},
+      {ch:1,q:"Which escape sequence prints a double quote inside a String?",o:["\\n","\\t","\\\"","\\\\"],a:2,e:"\\\" prints a double quote; \\\\ prints a backslash."},
+
+      {ch:2,q:"In Software Development, IPO stands for:",o:["Input, Process, Output","Internal Program Object","Integer, Print, Output","Import, Package, Output"],a:0,e:"IPO = Input, Process, Output."},
+      {ch:2,q:"Which of these is a VALID Java identifier?",o:["double","2ndNum","Max_Num","Part20%"],a:2,e:"Max_Num uses valid characters and does not start with a digit."},
+      {ch:2,q:"Which of these is NOT a valid Java literal?",o:["32e-4","10.3f","'True'","\"R\""],a:2,e:"Single quotes hold ONE char only; 'True' is invalid."},
+      {ch:2,q:"How many bytes does a Java 'double' take?",o:["2","4","8","16"],a:2,e:"double is 64-bit = 8 bytes."},
+      {ch:2,q:"Which Scanner method reads a double?",o:["readDouble()","nextDouble()","getDouble()","scanDouble()"],a:1,e:"Scanner uses nextDouble()."},
+      {ch:2,q:"What is the value of: 20 % 3 + 5 / 2 ?",o:["4","4.5","5","3.5"],a:0,e:"20 % 3 = 2 and 5 / 2 = 2, so 2 + 2 = 4."},
+      {ch:2,q:"After int i = 1; int j = ++i; what are j and i?",o:["j=1, i=2","j=2, i=2","j=2, i=1","j=1, i=1"],a:1,e:"++i increments i first (to 2), then assigns 2 to j."},
+      {ch:2,q:"What does (int)(19.754 * 100) / 100.0 evaluate to?",o:["19.75","19.76","19.0","20.0"],a:0,e:"1975.4 -> (int)1975 -> 1975 / 100.0 = 19.75."},
+      {ch:2,q:"Which keyword declares a constant in Java?",o:["const","static","final","fixed"],a:2,e:"Use final, e.g. final double PI = 3.14159;"},
+
+      {ch:3,q:"What is the value of: boolean b = (1 > 2); ?",o:["true","false","0","Error"],a:1,e:"1 > 2 is false."},
+      {ch:3,q:"Adding a semicolon after if (radius >= 0); causes:",o:["Syntax error","Runtime error","Logic error (next block always runs)","Block never runs"],a:2,e:"The semicolon ends an empty if body, so the block always runs."},
+      {ch:3,q:"If x = 1, what is x after: (x > 1) & (x++ < 10) ?",o:["1","2","0","Error"],a:1,e:"Single & evaluates BOTH sides, so x++ runs and x becomes 2."},
+      {ch:3,q:"If x = 1, what is x after: (1 == x) || (10 > x++) ?",o:["1","2","10","Error"],a:0,e:"|| is short-circuit: left side is true, so right side is skipped (x stays 1)."},
+      {ch:3,q:"Which condition checks if 'year' is a leap year?",o:["year % 4 == 0","(year % 4 == 0 && year % 100 != 0) || (year % 400 == 0)","year % 4 == 0 || year % 100 == 0","year % 400 != 0"],a:1,e:"Divisible by 4 and not 100, OR divisible by 400."},
+      {ch:3,q:"Which type is NOT allowed in a Java switch?",o:["int","char","double","byte"],a:2,e:"switch does not allow double or float."},
+      {ch:3,q:"If day = 2, what prints?",c:"switch (day) {\n  case 1: case 2: case 3:\n    System.out.println(\"Weekday\"); break;\n  case 0: case 6:\n    System.out.println(\"Weekend\");\n}",o:["Nothing","Weekday","Weekend","Both"],a:1,e:"case 2 falls through to case 3, prints Weekday, then hits break."},
+      {ch:3,q:"Which ternary expression equals: if (x > 0) y = 1; else y = -1; ?",o:["y = (x > 0) : 1 ? -1;","y = (x > 0) ? 1 : -1;","y = (x > 0) ? -1 : 1;","(x > 0) ? y=1 : -1;"],a:1,e:"Syntax: (condition) ? trueVal : falseVal."},
+      {ch:3,q:"Which operator has the HIGHEST precedence?",o:["&&","||","!","=="],a:2,e:"Unary ! has higher precedence than ==, &&, and ||."},
+
+      {ch:4,q:"What does Math.pow(4, 0.5) return?",o:["2","2.0","16.0","0.5"],a:1,e:"Math.pow always returns double: 2.0."},
+      {ch:4,q:"What does Math.rint(2.5) return?",o:["2.0","3.0","2","3"],a:0,e:"At .5, Math.rint picks the nearest EVEN integer as double: 2.0."},
+      {ch:4,q:"Which generates a random integer from 50 to 99?",o:["50 + (int)(Math.random() * 50)","50 + (int)(Math.random() * 49)","(int)(Math.random() * 100)","50 + (int)(Math.random() * 99)"],a:0,e:"a + (int)(Math.random() * b) gives [a, a+b-1] -> [50, 99]."},
+      {ch:4,q:"What is the ASCII range for uppercase 'A' to 'Z'?",o:["48 to 57","65 to 90","97 to 122","0 to 25"],a:1,e:"'0'-'9'=48-57, 'A'-'Z'=65-90, 'a'-'z'=97-122."},
+      {ch:4,q:"What does \"Welcome to Java\".charAt(0) return?",o:["W","e","0","Welcome"],a:0,e:"Index 0 is the first character 'W'."},
+      {ch:4,q:"What does \"Welcome to Java\".substring(0, 11) return?",o:["\"Welcome to \"","\"Welcome to J\"","\"Welcome to\"","\"Java\""],a:0,e:"substring(0, 11) takes indices 0..10 (11 is excluded)."},
+      {ch:4,q:"What does s.indexOf('z') return if 'z' is not in s?",o:["0","null","-1","false"],a:2,e:"indexOf returns -1 when not found."},
+      {ch:4,q:"How do you convert String \"123\" to an int?",o:["Integer.toInt(\"123\")","Integer.parseInt(\"123\")","String.toInt(\"123\")","(int)\"123\""],a:1,e:"Use Integer.parseInt(\"123\")."},
+
+      {ch:5,q:"How many times does \"Hi\" print?",c:"int count = 0;\nwhile (count < 2) {\n  System.out.println(\"Hi\");\n  count++;\n}",o:["1","2","3","Infinite"],a:1,e:"Prints for count=0 and count=1 (2 times)."},
+      {ch:5,q:"Why avoid double equality (item != 0) in a loop condition?",o:["Syntax error","Round-off errors may cause an infinite loop","Too slow","Forbidden in Java"],a:1,e:"Floating-point math is approximate, so item may never hit exact 0."},
+      {ch:5,q:"Which loop is best when you KNOW the number of repetitions?",o:["while","do-while","for","switch"],a:2,e:"for loop is recommended for known counts."},
+      {ch:5,q:"Which loop MUST end with a semicolon after while(cond)?",o:["for","while","do-while","for-each"],a:2,e:"do { ... } while (cond); requires a semicolon."},
+      {ch:5,q:"Outer loop runs 9 times, inner runs 9 times. Total inner executions?",o:["18","81","9","90"],a:1,e:"9 * 9 = 81 executions."},
+      {ch:5,q:"In TestBreak (sum += ++number; if (sum >= 100) break;), final number & sum are:",o:["14 and 105","13 and 91","20 and 210","15 and 120"],a:0,e:"1+2+...+14 = 105 (>=100), so it breaks at number=14, sum=105."},
+      {ch:5,q:"In TestContinue, if (n == 10 || n == 11) continue; skips:",o:["All numbers >= 10","Only 10 and 11","Only 10","Nothing"],a:1,e:"continue skips only the current iteration for 10 and 11."},
+      {ch:5,q:"If tuition increases 7% per year, each year we compute:",o:["tuition + 1.07","tuition * 1.07","tuition * 0.07","tuition / 1.07"],a:1,e:"Multiply by 1.07 for +7% growth."},
+      {ch:5,q:"for ( ; ; ) { // body } is equivalent to:",o:["while (false)","while (true)","do-while (false)","Syntax error"],a:1,e:"Missing condition in for loop is implicitly true."},
+
+      {ch:6,q:"Variables listed in a method header (int num1, int num2) are:",o:["Actual parameters","Formal parameters","Global variables","Return values"],a:1,e:"Header variables are formal parameters; call values are arguments."},
+      {ch:6,q:"A method that returns no value uses which return type?",o:["null","empty","void","none"],a:2,e:"void means no return value."},
+      {ch:6,q:"Where are method activation records (local variables) stored?",o:["Hard Disk","Call Stack","Heap","Monitor"],a:1,e:"Method frames are pushed onto the Call Stack."},
+      {ch:6,q:"Changing a primitive int parameter inside a method:",o:["Changes original in main","Does NOT affect original in main","Causes compile error","Causes crash"],a:1,e:"Java passes primitive values by copy (Pass by Value)."},
+      {ch:6,q:"Valid Method Overloading requires:",o:["Different return type only","Same name + different parameter list","Different names","Different classes"],a:1,e:"Same name with different parameter count or types."},
+      {ch:6,q:"Calling max(1, 2) with max(int, double) and max(double, int) gives:",o:["Calls 1st","Calls 2nd","Ambiguous invocation (Compile Error)","Runtime error"],a:2,e:"Both match equally well -> Ambiguous invocation compile error."},
+      {ch:6,q:"Scope of 'i' in for (int i = 0; i < 10; i++) is:",o:["Entire class","Entire method","Only inside that for loop","Only line 1"],a:2,e:"i exists only inside that for loop."},
+      {ch:6,q:"Hiding a method's implementation as a 'black box' is called:",o:["Overloading","Method Abstraction","Recursion","Casting"],a:1,e:"Method abstraction hides implementation details."},
+
+      {ch:7,q:"Last valid index of an array myList of length 10 is:",o:["10","9","11","0"],a:1,e:"0-based indexing: 0 to length - 1 (0 to 9)."},
+      {ch:7,q:"How do you get the size of array myList?",o:["myList.length()","myList.size()","myList.length","length(myList)"],a:2,e:"myList.length (no parentheses!)."},
+      {ch:7,q:"Default value of elements in new int[5] is:",o:["null","0","1","-1"],a:1,e:"Numeric arrays default to 0."},
+      {ch:7,q:"Which correctly passes an anonymous array?",o:["print({3,1,2});","print(new int[]{3,1,2});","print(new int[3]{3,1,2});","print(int[]{3,1,2});"],a:1,e:"Syntax: new int[]{3, 1, 2}."},
+      {ch:7,q:"For two arrays, list2 = list1; does what?",o:["Copies all elements","Makes both point to the SAME array in Heap","Swaps them","Compile error"],a:1,e:"Only copies the reference, not the array contents."},
+      {ch:7,q:"Which built-in method copies array contents?",o:["Arrays.dup()","System.arraycopy(src, sp, tar, tp, len)","Array.copy()","Math.copy()"],a:1,e:"System.arraycopy copies elements from source to target."},
+      {ch:7,q:"Binary Search REQUIRES that the array is:",o:["Even length","Positive numbers","Already sorted","No duplicates"],a:2,e:"The array MUST be sorted in order."},
+      {ch:7,q:"In Selection Sort, each step i:",o:["Swaps neighbors","Finds smallest in [i..end] and swaps with list[i]","Splits in half","Shifts left"],a:1,e:"Selects the minimum remaining element and places it at index i."},
+      {ch:7,q:"Which method returns a formatted String of an array?",o:["Arrays.print(a)","Arrays.toString(a)","Arrays.show(a)","Arrays.str(a)"],a:1,e:"Arrays.toString(a) returns \"[1, 2, 3]\"."}
+    ];
+
+    const TF = [
+      {ch:1,q:"Java bytecode is platform-independent and runs on any OS with a JVM.",a:0,e:"True — Write once, run anywhere."},
+      {ch:1,q:"System.out.print() moves the cursor to a new line automatically.",a:1,e:"False — println() moves to a new line; print() stays on the same line."},
+      {ch:1,q:"A Java compiler detects syntax errors before the program runs.",a:0,e:"True — Syntax errors are compile-time errors."},
+      {ch:1,q:"RAM keeps its data permanently when power is turned off.",a:1,e:"False — RAM is volatile."},
+      {ch:1,q:"Every Java application must have a class and a main method.",a:0,e:"True — Execution begins at main()."},
+      {ch:1,q:"Comments (//) slow down Java program execution.",a:1,e:"False — Compiler ignores comments."},
+
+      {ch:2,q:"Java is case-sensitive, so interestRate and interestrate are different.",a:0,e:"True."},
+      {ch:2,q:"In Java, 5 / 2 evaluates to 2.5.",a:1,e:"False — Integer division gives 2."},
+      {ch:2,q:"By default, 5.0 is treated as a double, not a float.",a:0,e:"True."},
+      {ch:2,q:"double d = 3; requires explicit casting.",a:1,e:"False — int to double is automatic widening."},
+      {ch:2,q:"Floating-point math (like 1.0 - 0.9) is always 100% exact.",a:1,e:"False — Floating-point numbers are approximations."},
+      {ch:2,q:"Creating multiple Scanner(System.in) objects is a common pitfall.",a:0,e:"True — Create only ONE Scanner."},
+
+      {ch:3,q:"else always matches the most recent unmatched if in the same block.",a:0,e:"True — Dangling else rule."},
+      {ch:3,q:"if (even == true) is logically equivalent to if (even).",a:0,e:"True."},
+      {ch:3,q:"The assignment operator (=) is left-associative.",a:1,e:"False — Assignment is RIGHT-associative."},
+      {ch:3,q:"Omitting break in a switch causes fall-through to the next case.",a:0,e:"True."},
+      {ch:3,q:"(true ^ true) evaluates to true.",a:1,e:"False — XOR (^) is true only when operands differ."},
+      {ch:3,q:"All binary operators except assignment are left-associative.",a:0,e:"True."},
+
+      {ch:4,q:"String is a primitive data type like int and char.",a:1,e:"False — String is a Reference Type (class)."},
+      {ch:4,q:"All methods in Math are static methods.",a:0,e:"True."},
+      {ch:4,q:"trim() removes spaces from the middle of a String.",a:1,e:"False — Only from both ends."},
+      {ch:4,q:"Scanner.next() reads an entire line including spaces.",a:1,e:"False — next() stops at space; nextLine() reads the whole line."},
+      {ch:4,q:"Java char uses 16-bit Unicode (2 bytes).",a:0,e:"True."},
+
+      {ch:5,q:"while, do-while, and for loops are expressively equivalent.",a:0,e:"True."},
+      {ch:5,q:"A while loop always runs its body at least once.",a:1,e:"False — while may run 0 times; do-while runs at least once."},
+      {ch:5,q:"Putting a semicolon after while (i < 10); is recommended.",a:1,e:"False — It is a logic error."},
+      {ch:5,q:"A for loop can have comma-separated statements in init and update.",a:0,e:"True."},
+      {ch:5,q:"break skips only one iteration and continues the loop.",a:1,e:"False — That's continue; break exits the loop."},
+      {ch:5,q:"An integer > 1 is prime if its only positive divisors are 1 and itself.",a:0,e:"True."},
+
+      {ch:6,q:"Overloading can be done by changing ONLY the return type.",a:1,e:"False — Parameter lists must differ."},
+      {ch:6,q:"Two non-nesting for loops in one method can both declare int i.",a:0,e:"True."},
+      {ch:6,q:"A static method in TestMax can be called via TestMax.max(a, b).",a:0,e:"True."},
+      {ch:6,q:"You can redeclare a local variable with the same name inside a nested block.",a:1,e:"False — Compile error."},
+      {ch:6,q:"Bottom-Up builds and tests lower-level methods first.",a:0,e:"True."},
+
+      {ch:7,q:"Once created, an array's size is fixed and cannot change.",a:0,e:"True."},
+      {ch:7,q:"You can split double[] a; a = {1, 2}; across two lines.",a:1,e:"False — Syntax error."},
+      {ch:7,q:"for-each can traverse an array in reverse order.",a:1,e:"False — Use an index loop for reverse or modifying elements."},
+      {ch:7,q:"Arrays are stored in the Heap.",a:0,e:"True."},
+      {ch:7,q:"Changing an array's elements inside a method affects the original array.",a:0,e:"True — Same Heap reference."},
+      {ch:7,q:"Arrays.binarySearch() always returns -1 if the key is not found.",a:1,e:"False — Returns (-insertionPoint - 1)."}
+    ];
+
+    let tab = "mcq", examMode = true, submitted = false, navOn = true;
+    let mIdx = 0, tIdx = 0, mAns = {}, tAns = {};
+    let secs = 7200, running = true;
+
+    const $ = id => document.getElementById(id);
+    setInterval(() => {
+      if (running && !submitted && secs > 0) {
+        secs--;
+        const h = String(Math.floor(secs/3600)).padStart(2,"0");
+        const m = String(Math.floor((secs%3600)/60)).padStart(2,"0");
+        const s = String(secs%60).padStart(2,"0");
+        $("timer-val").textContent = `${h}:${m}:${s}`;
+        if (secs <= 600) $("timer-val").classList.add("low");
+        if (secs === 0) submitExam();
+      }
+    }, 1000);
+
+    $("timer-btn").onclick = () => { running = !running; $("timer-btn").textContent = running ? "Pause" : "Resume"; };
+    $("mode-btn").onclick = () => { examMode = !examMode; $("mode-txt").textContent = examMode ? "Exam" : "Practice"; if (tab==="mcq"||tab==="tf") renderObj(); };
+    $("nav-toggle").onclick = () => { navOn = !navOn; $("nav-grid").classList.toggle("hidden", !navOn); $("nav-toggle").textContent = navOn ? "Hide Grid" : "Show Grid"; };
+    $("submit-btn").onclick = submitExam;
+
+    document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.t));
+
+    function setTab(t) {
+      tab = t;
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.t === t));
+      $("obj-sec").classList.toggle("hidden", t !== "mcq" && t !== "tf");
+      $("code-sec").classList.toggle("hidden", t !== "code");
+      $("rep-sec").classList.toggle("hidden", t !== "rep");
+      if (t === "mcq" || t === "tf") renderObj();
+    }
+
+    function renderObj() {
+      const isM = tab === "mcq";
+      const list = isM ? MCQ : TF;
+      const ans = isM ? mAns : tAns;
+      const idx = isM ? mIdx : tIdx;
+      const it = list[idx];
+      const ch = ans[idx];
+      const showKey = submitted || (!examMode && ch !== undefined);
+
+      $("ans-cnt").textContent = Object.keys(mAns).length + Object.keys(tAns).length;
+      $("sec-lbl").textContent = isM ? "Part 1: MCQ (60)" : "Part 2: True / False (40)";
+      $("sec-pos").textContent = `${idx+1}/${list.length}`;
+      $("q-badge").textContent = isM ? `MCQ #${idx+1}` : `T/F #${idx+1}`;
+      $("q-ch").textContent = `Chapter ${it.ch}`;
+      $("q-txt").textContent = it.q;
+      if (it.c) { $("q-code").textContent = it.c; $("q-code").classList.remove("hidden"); }
+      else $("q-code").classList.add("hidden");
+
+      const ng = $("nav-grid"); ng.innerHTML = "";
+      list.forEach((q, i) => {
+        const b = document.createElement("button");
+        let cls = "nav-cell";
+        if (submitted || (!examMode && ans[i] !== undefined)) {
+          if (ans[i] === q.a) cls += " ok"; else if (ans[i] !== undefined) cls += " bad";
+        } else if (ans[i] !== undefined) cls += " ans";
+        if (i === idx) cls += " cur";
+        b.className = cls; b.textContent = i + 1;
+        b.onclick = () => { if (isM) mIdx = i; else tIdx = i; renderObj(); };
+        ng.appendChild(b);
+      });
+
+      const opts = isM ? it.o : ["True", "False"];
+      const ltrs = isM ? ["A","B","C","D"] : ["T","F"];
+      const ob = $("q-opts"); ob.innerHTML = "";
+      opts.forEach((ot, oi) => {
+        const b = document.createElement("button");
+        let cls = "opt";
+        if (showKey) {
+          if (oi === it.a) cls += " ok";
+          else if (oi === ch) cls += " bad";
+          else cls += " dim";
+        } else if (oi === ch) cls += " sel";
+        b.className = cls; b.disabled = submitted;
+        b.innerHTML = `<span class="opt-ltr">${ltrs[oi]}</span><span>${ot}</span>`;
+        b.onclick = () => { if (submitted) return; ans[idx] = oi; renderObj(); };
+        ob.appendChild(b);
+      });
+
+      if (showKey) {
+        const ok = ch === it.a;
+        $("q-exp").className = "exp " + (ok ? "ok" : "bad");
+        $("q-exp").innerHTML = `<strong>${ok ? "✓ Correct" : (ch===undefined ? "— Unanswered" : "✗ Incorrect")}:</strong> ${it.e}`;
+      } else $("q-exp").className = "exp hidden";
+
+      $("prev-btn").disabled = idx === 0;
+      $("next-btn").textContent = idx === list.length - 1 ? (isM ? "Part 2 (T/F) →" : "Part 3 (Code) →") : "Next →";
+    }
+
+    $("prev-btn").onclick = () => { if (tab==="mcq" && mIdx>0){mIdx--;renderObj();} else if (tab==="tf" && tIdx>0){tIdx--;renderObj();} };
+    $("next-btn").onclick = () => {
+      if (tab==="mcq") { if (mIdx<MCQ.length-1){mIdx++;renderObj();} else setTab("tf"); }
+      else if (tab==="tf") { if (tIdx<TF.length-1){tIdx++;renderObj();} else setTab("code"); }
+    };
+
+    function submitExam() {
+      submitted = true; running = false; $("timer-btn").textContent = "Ended";
+      let ms=0, ts=0, st={};
+      for(let c=1;c<=7;c++) st[c]={ok:0,tot:0};
+      MCQ.forEach((q,i)=>{st[q.ch].tot++; if(mAns[i]===q.a){ms++;st[q.ch].ok++;}});
+      TF.forEach((q,i)=>{st[q.ch].tot++; if(tAns[i]===q.a){ts++;st[q.ch].ok++;}});
+      $("rep-score").textContent = `${ms+ts} / 100`;
+      $("rep-sub").textContent = `MCQ: ${ms}/60  •  True/False: ${ts}/40`;
+      $("ch-bd").innerHTML = "";
+      for(let c=1;c<=7;c++){
+        const p = Math.round(st[c].ok/st[c].tot*100);
+        const col = p>=80?"var(--ok)":(p>=60?"var(--warn)":"var(--err)");
+        $("ch-bd").innerHTML += `<div class="ch-row"><span>Chapter ${c}</span><span style="color:${col};font-family:Consolas,monospace;">${st[c].ok}/${st[c].tot} (${p}%)</span></div>`;
+      }
+      $("rep-tab").classList.remove("hidden");
+      setTab("rep");
+    }
+
+    function resetAll() {
+      submitted=false; mAns={}; tAns={}; mIdx=0; tIdx=0; secs=7200; running=true;
+      $("timer-btn").textContent="Pause"; $("timer-val").textContent="02:00:00"; $("timer-val").classList.remove("low");
+      $("rep-tab").classList.add("hidden"); setTab("mcq");
+    }
+
+    renderObj();
+  </script>
+</body>
+</html>

@@ -662,8 +662,8 @@ async function handleVideoFilePick(input) {
   if (!file) return;
   const mb = file.size / (1024 * 1024);
   const statusEl = document.getElementById("ep-upload-status");
-  if (mb > 25) {
-    statusEl.innerHTML = `<span style="color:var(--danger);">⚠️ حجم الفيديو ${mb.toFixed(1)} MB أكبر من حد الرفع المباشر (25 MB). الأفضل ترفعه على YouTube (Unlisted) أو Google Drive وتحط الرابط تحت!</span>`;
+  if (mb > 5) {
+    statusEl.innerHTML = `<span style="color:var(--warn);">⚠️ حجم الفيديو ${mb.toFixed(1)} MB كبير على الرفع المباشر من المتصفح (ممكن يفصل مع النت البطيء). الأفضل ترفعه على YouTube (Unlisted) أو Google Drive وتحط الرابط تحت — أو ترفعه بالـ git push!</span>`;
     input.value = "";
     return;
   }

@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Business Administration — 2-Hour Interactive Exam & Quiz</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --panel: #111a2e;
+    --card: #16223b;
+    --border: #253554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dark: #0284c7;
+    --green: #10b981;
+    --red: #f43f5e;
+    --amber: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.55;
+  }
+  .topbar {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(11, 17, 32, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    background: linear-gradient(135deg, #38bdf8, #818cf8);
+    color: #0b1120; font-weight: 800; padding: 5px 10px; border-radius: 8px; font-size: 13px;
+  }
+  .brand h1 { font-size: 18px; font-weight: 700; }
+  .timer-box {
+    display: flex; align-items: center; gap: 12px;
+    background: var(--card); border: 1px solid var(--border);
+    padding: 6px 14px; border-radius: 12px;
+  }
+  .timer { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent); }
+  .timer.warn { color: var(--amber); }
+  .timer.danger { color: var(--red); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .5; } }
+
+  .btn {
+    border: none; cursor: pointer; font-weight: 600; border-radius: 10px;
+    padding: 9px 16px; font-size: 14px; transition: .15s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--accent); color: #08101f; }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-success { background: var(--green); color: #052e1e; }
+  .btn-success:hover { filter: brightness(1.1); }
+  .btn-ghost { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-amber { background: rgba(245, 158, 11, 0.16); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.45); }
+  .btn-danger { background: rgba(244, 63, 94, 0.15); color: var(--red); border: 1px solid rgba(244, 63, 94, 0.4); }
+
+  .container { max-width: 1180px; margin: 22px auto; padding: 0 18px 60px; }
+
+  /* Setup Screen */
+  .setup-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px;
+    padding: 28px; max-width: 820px; margin: 24px auto;
+  }
+  .setup-card h2 { font-size: 26px; margin-bottom: 8px; }
+  .setup-card p { color: var(--muted); margin-bottom: 20px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .mode-opt {
+    background: var(--card); border: 2px solid var(--border); border-radius: 14px;
+    padding: 16px; cursor: pointer; transition: .15s;
+  }
+  .mode-opt.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.08); }
+  .mode-opt h3 { font-size: 16px; margin-bottom: 6px; }
+  .mode-opt small { color: var(--muted); display: block; font-size: 13px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chip {
+    background: var(--card); border: 1px solid var(--border); color: var(--text);
+    padding: 7px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; font-weight: 600;
+  }
+  .chip.active { background: var(--accent); color: #08101f; border-color: var(--accent); }
+
+  /* Main Quiz Layout */
+  .quiz-layout { display: grid; grid-template-columns: 1fr 290px; gap: 20px; align-items: start; }
+  @media (max-width: 920px) { .quiz-layout { grid-template-columns: 1fr; } }
+
+  .q-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 26px;
+  }
+  .q-meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 16px;
+  }
+  .pill {
+    font-size: 12px; font-weight: 700; padding: 4px 11px; border-radius: 999px;
+    background: rgba(56, 189, 248, 0.14); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+  .pill.tf { background: rgba(168, 85, 247, 0.15); color: #c084fc; border-color: rgba(168, 85, 247, 0.35); }
+  .q-text { font-size: 20px; font-weight: 700; margin-bottom: 20px; color: #ffffff; }
+  .options { display: flex; flex-direction: column; gap: 11px; }
+  .opt {
+    background: var(--card); border: 2px solid var(--border); border-radius: 13px;
+    padding: 14px 16px; cursor: pointer; display: flex; align-items: flex-start; gap: 12px;
+    transition: .14s; text-align: left; color: var(--text); font-size: 15px; width: 100%;
+  }
+  .opt:hover:not(.locked) { border-color: var(--accent); transform: translateX(3px); }
+  .opt.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .opt.correct { border-color: var(--green); background: rgba(16, 185, 129, 0.14); }
+  .opt.wrong { border-color: var(--red); background: rgba(244, 63, 94, 0.14); }
+  .opt-letter {
+    min-width: 28px; height: 28px; border-radius: 8px; background: rgba(255,255,255,0.08);
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 13px;
+  }
+  .opt.selected .opt-letter { background: var(--accent); color: #08101f; }
+  .opt.correct .opt-letter { background: var(--green); color: #052e1e; }
+  .opt.wrong .opt-letter { background: var(--red); color: #fff; }
+
+  .explain-box {
+    margin-top: 18px; padding: 15px 18px; border-radius: 12px;
+    background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.35);
+    display: none;
+  }
+  .explain-box.show { display: block; }
+  .explain-box.wrong-box { background: rgba(244, 63, 94, 0.08); border-color: rgba(244, 63, 94, 0.35); }
+  .explain-ar { direction: rtl; text-align: right; font-family: Tahoma, 'Segoe UI', sans-serif; margin-top: 6px; color: #e2e8f0; font-size: 15px; }
+
+  .q-actions {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 10px; margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border);
+  }
+
+  /* Side Navigator */
+  .nav-card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 18px; padding: 18px;
+  }
+  .nav-card h3 { font-size: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; }
+  .progress-track { height: 8px; background: var(--card); border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); width: 0%; transition: width .2s; }
+  .nav-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; max-height: 360px; overflow-y: auto; padding-right: 4px; }
+  .nav-dot {
+    height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--card);
+    color: var(--muted); font-weight: 700; font-size: 12px; cursor: pointer;
+  }
+  .nav-dot.current { border-color: #fff; color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .nav-dot.answered { background: rgba(56, 189, 248, 0.22); border-color: var(--accent); color: #fff; }
+  .nav-dot.flagged { background: rgba(245, 158, 11, 0.24); border-color: var(--amber); color: var(--amber); }
+  .nav-dot.res-ok { background: rgba(16, 185, 129, 0.28); border-color: var(--green); color: #fff; }
+  .nav-dot.res-bad { background: rgba(244, 63, 94, 0.28); border-color: var(--red); color: #fff; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 12px; color: var(--muted); margin-top: 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .sq { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* Results Screen */
+  .result-banner {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(16, 185, 129, 0.12));
+    border: 1px solid var(--accent); border-radius: 18px; padding: 26px; margin-bottom: 20px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px;
+  }
+  .score-big { font-size: 46px; font-weight: 900; color: var(--accent); line-height: 1; }
+  .chap-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .stat-box { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stat-box h4 { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+  .stat-box .val { font-size: 22px; font-weight: 800; }
+
+  .review-item {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+    padding: 18px; margin-bottom: 12px;
+  }
+  .review-item.is-wrong { border-left: 4px solid var(--red); }
+  .review-item.is-ok { border-left: 4px solid var(--green); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <span class="brand-badge">BA 101</span>
+    <h1>Business Administration — 2-Hour Exam &amp; Quiz</h1>
+  </div>
+  <div class="timer-box hidden" id="timerBox">
+    <span>⏱</span>
+    <span class="timer" id="timerDisplay">02:00:00</span>
+    <button class="btn btn-ghost" style="padding:5px 10px;font-size:12px" id="pauseBtn" onclick="togglePause()">Pause</button>
+  </div>
+</div>
+
+<div class="container">
+  <!-- SETUP SCREEN -->
+  <div id="setupScreen" class="setup-card">
+    <h2>Business Administration Mock Exam &amp; Study Quiz</h2>
+    <p>68 exam-accurate questions (48 MCQ + 20 True/False) covering Chapters 1, 2, 5, 6, 7 &amp; 8 — with a 2-hour exam timer and full bilingual (English + Arabic) explanations.</p>
+
+    <div class="grid-2">
+      <div class="mode-opt active" id="modeExam" onclick="selectMode('exam')">
+        <h3>📝 Full 2-Hour Exam Mode</h3>
+        <small>Real exam simulation (02:00:00 timer). Flag questions, navigate freely, and see full grade &amp; solutions after submission.</small>
+      </div>
+      <div class="mode-opt" id="modeStudy" onclick="selectMode('study')">
+        <h3>⚡ Instant Study &amp; Solution Mode</h3>
+        <small>Immediate right/wrong feedback with Arabic + English explanations after every question — ideal for fast revision.</small>
+      </div>
+    </div>
+
+    <div style="margin-bottom:8px;font-weight:700;font-size:14px;color:var(--muted)">Choose Scope:</div>
+    <div class="chips" id="scopeChips">
+      <button class="chip active" onclick="selectScope('ALL', this)">All 6 Chapters (68 Qs)</button>
+      <button class="chip" onclick="selectScope('Ch1', this)">Ch. 1: Introduction</button>
+      <button class="chip" onclick="selectScope('Ch2', this)">Ch. 2: Environment</button>
+      <button class="chip" onclick="selectScope('Ch5', this)">Ch. 5: Ethics &amp; SR</button>
+      <button class="chip" onclick="selectScope('Ch6', this)">Ch. 6: HRM</button>
+      <button class="chip" onclick="selectScope('Ch7', this)">Ch. 7: Production</button>
+      <button class="chip" onclick="selectScope('Ch8', this)">Ch. 8: Marketing</button>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button class="btn btn-primary" style="font-size:16px;padding:12px 26px" onclick="startQuiz()">🚀 Start Exam / Quiz</button>
+      <label style="font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px;cursor:pointer">
+        <input type="checkbox" id="shuffleChk" /> Shuffle questions
+      </label>
+    </div>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quizScreen" class="quiz-layout hidden">
+    <div class="q-card">
+      <div class="q-meta">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span class="pill" id="qChapter">Chapter 1</span>
+          <span class="pill" id="qType">MCQ</span>
+        </div>
+        <span style="color:var(--muted);font-weight:700;font-size:14px" id="qCounter">Question 1 of 68</span>
+      </div>
+
+      <div class="q-text" id="qText"></div>
+      <div class="options" id="optionsBox"></div>
+
+      <div class="explain-box" id="explainBox">
+        <div id="explainEn" style="font-weight:700"></div>
+        <div id="explainAr" class="explain-ar"></div>
+      </div>
+
+      <div class="q-actions">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-ghost" onclick="prevQ()">← Previous</button>
+          <button class="btn btn-primary" onclick="nextQ()">Next →</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-amber" id="flagBtn" onclick="toggleFlag()">⚑ Flag for Review</button>
+          <button class="btn btn-success" onclick="confirmSubmit()">✓ Submit &amp; Grade</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-card">
+      <h3><span>Question Palette</span><span id="answeredCount" style="color:var(--accent)">0 / 68</span></h3>
+      <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+      <div class="nav-grid" id="navGrid"></div>
+      <div class="legend">
+        <span><i class="sq" style="background:var(--accent)"></i>Answered</span>
+        <span><i class="sq" style="background:var(--amber)"></i>Flagged</span>
+        <span><i class="sq" style="background:var(--card);border:1px solid var(--border)"></i>Unanswered</span>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px">
+        <button class="btn btn-danger" style="width:100%;justify-content:center" onclick="resetToSetup()">↺ Exit / Change Mode</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULTS SCREEN -->
+  <div id="resultScreen" class="hidden">
+    <div class="result-banner">
+      <div>
+        <div style="color:var(--muted);font-weight:700;margin-bottom:4px">FINAL EXAM RESULT</div>
+        <div class="score-big" id="finalScore">0 / 68</div>
+        <div id="finalGradeText" style="margin-top:6px;font-size:16px;font-weight:600"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" onclick="filterReview('all')">All Questions</button>
+        <button class="btn btn-danger" onclick="filterReview('wrong')">Only Wrong Answers</button>
+        <button class="btn btn-primary" onclick="resetToSetup()">↺ Take Again</button>
+      </div>
+    </div>
+
+    <div class="chap-stats" id="chapStats"></div>
+    <h3 style="margin-bottom:14px;font-size:18px">Full Answer Key &amp; Explanations</h3>
+    <div id="reviewList"></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [
+  // ===================== CHAPTER 1 (8 MCQ + 3 TF) =====================
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"An entity consisting of individuals working together in a coordinated manner to achieve a particular purpose is called:",
+    opts:["A market","An organization","A corporation","A department"], ans:1,
+    en:"Definition: An organization is an entity consisting of individuals working together in a coordinated manner to achieve a particular purpose.",
+    ar:"التعريف الدقيق للمنظمة (Organization): كيان يتكون من أفراد يعملون معاً بطريقة منسقة لتحقيق هدف معين." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"Which of the following is TRUE regarding Non-Profit Organizations (NPOs)?",
+    opts:["Their ultimate goal is to maximize profits for owners","Their income is subject to corporate income taxes","Any revenues exceeding expenses are directed towards serving the purpose of the organization","They do not care about reducing the cost of serving society"], ans:2,
+    en:"NPOs do not distribute profits to owners and are tax-exempt; any surplus revenue goes back to serving their social purpose.",
+    ar:"المنظمات غير الربحية لا تدفع ضرائب ولا توزع أرباحاً للملاك، وأي فائض يُوجَّه لخدمة هدفها الاجتماعي." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"Goods that can last for a relatively long period of time so you do not need to buy them very often (e.g., cars and refrigerators) are known as:",
+    opts:["Non-durable goods","Durable goods","Pure services","Generic products"], ans:1,
+    en:"Durable goods last a relatively long time (cars, refrigerators), whereas non-durable goods have short or single usage (food, beverages).",
+    ar:"السلع المعمرة (Durable goods) تدوم لفترة طويلة مثل السيارات والثلاجات." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"Consultancy services are an example of:",
+    opts:["Durable goods","Non-durable goods","Pure services","Convenience products"], ans:2,
+    en:"Pure services are services NOT accompanied by any physical products, such as consultancy services.",
+    ar:"الخدمات الخالصة (Pure Services) لا يصاحبها أي منتج مادي، ومثالها خدمات الاستشارات." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"Wants differ from one individual to another based on:",
+    opts:["Age and gender","Income and occupation","Social class and culture","Education and location"], ans:2,
+    en:"All people share the same basic needs, but wants differ based on (1) Social class and (2) Culture.",
+    ar:"تريكة امتحان: تختلف الرغبات (Wants) من شخص لآخر بناءً على الطبقة الاجتماعية (Social class) والثقافة (Culture)." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"When a need and a want are backed by purchasing power, ________ evolves.",
+    opts:["Profit","Demand","Revenue","Utility"], ans:1,
+    en:"Demand = Need + Want backed by Purchasing Power.",
+    ar:"الطلب (Demand) هو الحاجة والرغبة المدعومتان بالقدرة الشرائية." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"In Egypt's detergent market (Ariel & Persil only), if total sales = 1,000,000 packages and Ariel sells 750,000 packages, Persil's market share is:",
+    opts:["75%","50%","25%","15%"], ans:2,
+    en:"Ariel = 750,000 / 1,000,000 = 75%. Therefore Persil = 100% − 75% = 25%.",
+    ar:"حصة أريال = 750 ألف ÷ مليون = 75%، وبالتالي حصة برسيل = 100% − 75% = 25%." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"MCQ",
+    q:"Which type of innovation transforms expensive, sophisticated products accessible only to high-class customers into products easily accessed by the majority (e.g., online encyclopedias)?",
+    opts:["Sustaining innovation","Disruptive innovation","Architectural innovation","Radical innovation"], ans:1,
+    en:"Disruptive innovation makes expensive, high-class products accessible to the majority (e.g., online encyclopedias).",
+    ar:"الابتكار المخل بالأسواق (Disruptive) يحوّل المنتجات الغالية المعقدة لمنتجات متاحة لغالبية الناس مثل الموسوعات الإلكترونية." },
+
+  // ===================== CHAPTER 2 (8 MCQ) =====================
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"Which of the following is a component of the INTERNAL environment of a business?",
+    opts:["Competitors","Suppliers","Organizational culture","Regulators"], ans:2,
+    en:"Internal environment has 5 components: Owners, Board of Directors, Employees, Physical Environment, and Organizational Culture.",
+    ar:"الثقافة التنظيمية (Organizational culture) من مكونات البيئة الداخلية الخمسة، أما الباقي ففي بيئة المهام الخارجية." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"In corporations, the ________ is responsible for approving strategic goals, strategic plans, and major expenditures, and hiring the CEO.",
+    opts:["Labor union","Board of Directors","Strategic partner","Regulator"], ans:1,
+    en:"Stockholders elect the Board of Directors, who approve strategic (long-term) goals/plans/major expenditures and hire the CEO.",
+    ar:"مجلس الإدارة (Board of Directors) يعتمد الخطط الاستراتيجية طويلة الأجل ويعيّن الرئيس التنفيذي (CEO)." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"Which of the following is NOT part of the Task Environment?",
+    opts:["Customers","Strategic partners","Economic dimension","Regulators"], ans:2,
+    en:"The Economic Dimension belongs to the General Environment (2nd external layer), not the Task Environment.",
+    ar:"البُعد الاقتصادي (Economic dimension) يتبع البيئة العامة (General Environment) وليس بيئة المهام." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"A party with which the firm has conducted a long-term agreement to share physical resources or intellectual property to achieve common goals is a:",
+    opts:["Supplier","Regulator","Competitor","Strategic partner"], ans:3,
+    en:"Strategic partner: long-term agreement to share physical resources or intellectual property to achieve common goals.",
+    ar:"الشريك الاستراتيجي (Strategic partner) يتشارك مع الشركة الموارد المادية أو الملكية الفكرية بعقد طويل الأجل." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"The ratio of output volume to input volume is known as:",
+    opts:["Profitability","Productivity","Market share","Form utility"], ans:1,
+    en:"Productivity = Output volume / Input volume; using proper technology increases productivity.",
+    ar:"الإنتاجية (Productivity) هي نسبة حجم المخرجات إلى حجم المدخلات." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"Using a person's private information such as ID number and credit card number for illegal buying and selling transactions is called:",
+    opts:["Insider trading","Collusion","Identity theft","Whistleblowing"], ans:2,
+    en:"Identity theft is a major risk associated with storing personal information on electronic Databases.",
+    ar:"سرقة الهوية (Identity theft) هي استغلال البيانات الخاصة كرقم الهوية أو البطاقة الائتمانية في معاملات غير قانونية." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"Oil refining, automobile manufacturing, steel production, and telecommunication are examples of:",
+    opts:["Labor-intensive industries","Capital-intensive industries","Service-oriented organizations","Non-profit organizations"], ans:1,
+    en:"Capital-intensive industries require massive capital expenditures (oil refining, autos, steel, telecom).",
+    ar:"تكرير النفط والسيارات والصلب والاتصالات أمثلة على الصناعات كثيفة رأس المال (Capital-intensive)." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"MCQ",
+    q:"According to the lecture, the two MOST important factors of production are:",
+    opts:["Land and Labor","Capital and Land","Labor and Capital","Entrepreneurship and Knowledge"], ans:3,
+    en:"Entrepreneurship and Knowledge are the two most important factors (Land: Russia vs Japan; Labor: unemployment in poor nations; Capital: globally available).",
+    ar:"أهم عاملين للإنتاج هما ريادة الأعمال والمعرفة (Entrepreneurship & Knowledge)." },
+
+  // ===================== CHAPTER 5 (8 MCQ) =====================
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"Business ethics originate from three main sources, which are:",
+    opts:["Religion, Culture, and Law","Profit, Market share, and Competition","Government, Customers, and Suppliers","Management, Employees, and Investors"], ans:0,
+    en:"The 3 sources of business ethics are Religion, Culture, and Law.",
+    ar:"مصادر أخلاقيات الأعمال الثلاثة هي: الدين (Religion)، الثقافة (Culture)، والقانون (Law)." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"Which type of management lies between moral and immoral management, responding to legal standards and personal ethics only if required to do so?",
+    opts:["Moral management","Immoral management","Amoral management","Proactive management"], ans:2,
+    en:"Amoral management sits between moral and immoral — managers follow law/ethics only when required, otherwise not.",
+    ar:"الإدارة اللاأخلاقية أو المحايدة (Amoral management) تلتزم بالقانون والأخلاق فقط عند الإلزام." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"For stockholders (shareholders), the return on investment takes two forms:",
+    opts:["Interest and Wages","Dividends and Capital gains","Salaries and Fringe benefits","Revenues and Taxes"], ans:1,
+    en:"Debt holders earn Interest; Stockholders earn (1) Dividends (distributed net income) and (2) Capital gains (selling price − purchase price).",
+    ar:"عائد المساهمين (Stockholders) نوعان: توزيعات الأرباح (Dividends) والأرباح الرأسمالية (Capital gains)." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"The price of a product is set between two limits: the ________ (representing cost) and the ________ (representing max value to the consumer).",
+    opts:["Price ceiling; price floor","Price floor; price ceiling","Market skimming; market penetration","Profit margin; break-even point"], ans:1,
+    en:"Price Floor = minimum price (cost of product); Price Ceiling = maximum consumer is willing to pay (value to customer).",
+    ar:"الحد الأدنى للسعر (Price Floor) يمثل التكلفة، والحد الأقصى (Price Ceiling) يمثل أقصى ما يستعد العميل لدفعه." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"An illegal agreement between two or more competitors to fix prices is known as:",
+    opts:["Lobbying","Insider trading","Collusion","Promotion"], ans:2,
+    en:"Collusion is an illegal agreement between companies to commit a wrongful act, such as competitors fixing prices.",
+    ar:"التواطؤ (Collusion) هو اتفاق غير قانوني بين الشركات المتنافسة لتثبيت الأسعار." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"An employee who detects unethical, illegal, or socially unacceptable behavior inside the firm and tries to stop it by publicizing it is called a:",
+    opts:["Job analyst","Whistleblower","Regulator","Entrepreneur"], ans:1,
+    en:"A Whistleblower detects unethical/illegal behavior and tries to end it by publicizing it.",
+    ar:"المبلّغ عن المخالفات (Whistleblower) هو الموظف الذي يكشف الممارسات غير القانونية أو غير الأخلاقية لإيقافها." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"Trading stocks on behalf of employees or managers based on confidential internal information to achieve gains is called:",
+    opts:["Collusion","Profit sharing","Insider trading","Capital gain"], ans:2,
+    en:"Insider trading violates social responsibility toward investors by exploiting non-public internal information.",
+    ar:"التداول الداخلي (Insider trading) هو تداول الأسهم بناءً على معلومات داخلية سرية لتحقيق مكاسب غير مشروعة." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"MCQ",
+    q:"Which approach to social responsibility involves doing as little as possible and may include attempts to deny or cover up violations?",
+    opts:["Proactive stance","Accommodative stance","Defensive stance","Obstructionist stance"], ans:3,
+    en:"Obstructionist stance is the lowest level of social responsibility.",
+    ar:"الموقف المعرقل (Obstructionist stance) هو أدنى مستوى للمسؤولية الاجتماعية وقد يتضمن إنكار المخالفات أو إخفاءها." },
+
+  // ===================== CHAPTER 6 (8 MCQ) =====================
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Which of the following is the THIRD step of Human Resources Planning?",
+    opts:["Assessing the current HR capacity","Forecasting HR requirements","Supply forecasting","Performance appraisal"], ans:2,
+    en:"HR Planning steps: (1) Assessing current HR capacity → (2) Forecasting HR requirements → (3) Supply forecasting (internal vs. external).",
+    ar:"الخطوة الثالثة في تخطيط الموارد البشرية هي التنبؤ بالمعروض (Supply forecasting) لتحديد المصادر الداخلية أو الخارجية." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Moving an employee to another area or department in the organization with the SAME title and salary is called:",
+    opts:["Promotion","Lateral transfer","Voluntary transfer","Involuntary transfer"], ans:1,
+    en:"Lateral transfer moves an employee to another department with the same title and salary.",
+    ar:"النقل الأفقي (Lateral transfer) هو نقل الموظف لقسم آخر بنفس المسمى الوظيفي ونفس الراتب." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Which of the following is a DISADVANTAGE of internal sources of recruitment?",
+    opts:["High advertising costs","Long time required to become productive","Limits outside knowledge","Excessive training required"], ans:2,
+    en:"Disadvantages of internal recruiting: (1) Higher failure rate, (2) Limits outside knowledge.",
+    ar:"من عيوب التوظيف الداخلي أنه يحدّ من دخول المعرفة والأفكار الخارجية (Limits outside knowledge) ويرفع معدل الفشل." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Which statement accurately describes the difference between Training and Development?",
+    opts:["Training is career-oriented; Development is job-oriented","Training focuses on long-term skills; Development focuses on short-term skills","Training focuses on short-term skills (job-oriented); Development focuses on long-term skills (career-oriented)","Both focus exclusively on new employees"], ans:2,
+    en:"Training = short-term, job-oriented process; Development = long-term, career-oriented process for future challenges.",
+    ar:"التدريب قصير الأجل وموجه لوظيفة محددة (Job-oriented)، أما التطوير فطويل الأجل وموجه للمسار المهني (Career-oriented)." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Performance appraisal is carried out ________ by the supervisor for his subordinates.",
+    opts:["Weekly","Monthly","Annually","Every five years"], ans:2,
+    en:"Performance appraisal is conducted annually by the supervisor to decide on promotion, compensation, additional training, or firing.",
+    ar:"يُجرى تقييم الأداء سنوياً (Annually) بواسطة المشرف لمرؤوسيه." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Annual bonuses paid to employees based on achieving specific goals such as quality measures or customer satisfaction measures are called:",
+    opts:["Profit sharing plans","Gain sharing plans","Piece work systems","Fringe benefits"], ans:1,
+    en:"Profit sharing = based on company profits; Gain sharing = based on achieving specific goals (quality / customer satisfaction).",
+    ar:"خطط مشاركة المكاسب (Gain sharing plans) هي مكافآت سنوية لتحقيق أهداف محددة كالجودة أو رضا العملاء." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"Which activity is regarded as the 'cornerstone of HRM' because the information it collects serves all five HR functions?",
+    opts:["Selection","Job analysis","Job sharing","Compensation management"], ans:1,
+    en:"Job analysis is conducted before the 5 HR activities and is the cornerstone of HRM.",
+    ar:"تحليل الوظائف (Job analysis) هو حجر الزاوية لإدارة الموارد البشرية لأنه يخدم كل وظائفها الخمس." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"MCQ",
+    q:"A work schedule technique in which two part-time employees share the same full-time job is called:",
+    opts:["Flexible time plan","In-home employment (telecommunicating)","Job sharing plan","Lateral transfer"], ans:2,
+    en:"Job sharing plan: two part-time employees share one full-time job.",
+    ar:"خطة تقاسم الوظيفة (Job sharing plan) هي مشاركة موظفين بدوام جزئي في نفس الوظيفة الكاملة." },
+
+  // ===================== CHAPTER 7 (8 MCQ) =====================
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"The production function provides ________, which is the value created or added to a product by making it available in the right form.",
+    opts:["Time utility","Place utility","Form utility","Ownership utility"], ans:2,
+    en:"Form utility is the value created/added by making a product available in the right form.",
+    ar:"توفر وظيفة الإنتاج المنفعة الشكلية (Form utility) بجعل المنتج متاحاً في الشكل المناسب." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"The production department interacts closely with which three other functions?",
+    opts:["Purchasing, Distribution, and Maintenance","Recruitment, Selection, and Appraisal","Advertising, Pricing, and Public Relations","Accounting, Lobbying, and Taxing"], ans:0,
+    en:"Production interacts with Purchasing (right items/time/quality), Distribution (shipping), and Maintenance (repairing equipment).",
+    ar:"يتفاعل قسم الإنتاج مع ثلاثة أقسام: المشتريات (Purchasing)، والتوزيع (Distribution)، والصيانة (Maintenance)." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"Under Just-In-Time (JIT) inventory control, the business keeps:",
+    opts:["The maximum amount of raw materials inventory","The minimum amount of inventory, with committed suppliers delivering materials at the right time","No contractual relationships with suppliers","Finished goods only in external warehouses"], ans:1,
+    en:"JIT keeps minimum inventory through long-term contracts with committed suppliers delivering right on time.",
+    ar:"نظام JIT يحتفظ بالحد الأدنى من المخزون مع عقود طويلة الأجل مع موردين ملتزمين بالتوريد في الوقت المناسب." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"If a factory cannot be located close to the market (customers), it should be located close to:",
+    opts:["Competitors' factories","Government regulatory agencies","The source of raw materials","Retail advertising agencies"], ans:2,
+    en:"Location planning: close to market to cut transport costs; if not possible, close to raw materials source.",
+    ar:"إذا تعذر إنشاء المصنع قرب السوق، يجب إنشاؤه قرب مصادر المواد الخام (Source of raw materials) لتقليل التكاليف." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"In which facility layout are similar equipment and functions grouped together, and the order the product visits them depends on product design (e.g., furniture manufacturing)?",
+    opts:["Assembly line layout","Process layout","Fixed position layout","Module layout"], ans:1,
+    en:"Process layout groups similar equipment/functions together (e.g., furniture manufacturing).",
+    ar:"الترتيب حسب العملية (Process layout) يجمع المعدات المتشابهة معاً ومثاله صناعة الأثاث." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"Constructing buildings, dams, and bridges uses which type of facility layout?",
+    opts:["Assembly line layout","Process layout","Fixed position layout","Module layout"], ans:2,
+    en:"Fixed position layout groups workers, equipment, and materials around the stationary product (buildings, dams, bridges).",
+    ar:"ترتيب الموقع الثابت (Fixed position layout) يُستخدم في المباني والكباري والسدود." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"Which dimension of quality refers to the sameness of product quality from unit to unit?",
+    opts:["Performance","Consistency","Form utility","Productivity"], ans:1,
+    en:"Performance = how well the product does its job; Consistency = sameness of quality from unit to unit.",
+    ar:"الاتساق أو الثبات (Consistency) يعني تطابق جودة المنتج من وحدة لأخرى." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"MCQ",
+    q:"Identifying the most suitable way to carry out each task in the production process is known as:",
+    opts:["Capacity planning","Layout planning","Quality control","Method planning"], ans:3,
+    en:"Method planning identifies the most suitable method to carry out each task in the production process.",
+    ar:"تخطيط الأساليب (Method planning) يعني اختيار أنسب طريقة لأداء كل مهمة في العملية الإنتاجية." },
+
+  // ===================== CHAPTER 8 (8 MCQ) =====================
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Which statement correctly contrasts Selling and Marketing?",
+    opts:["Selling focuses on the buyer; Marketing focuses on the seller","Selling achieves profits through customer satisfaction; Marketing through sales volume","Selling focuses on the needs of the seller (increasing sales volume); Marketing focuses on the needs of the buyer (customer satisfaction)","Selling and Marketing have the exact same focus"], ans:2,
+    en:"Selling = seller's needs (profits via sales volume); Marketing = buyer's needs (profits via customer satisfaction).",
+    ar:"البيع يركز على البائع (زيادة حجم المبيعات)، بينما التسويق يركز على المشتري (تحقيق الربح عبر رضا العميل)." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"During which marketing era did organizations NOT engage in marketing because demand exceeded supply?",
+    opts:["The Production Era","The Selling Era","The Marketing Concept Era","The Relationship Marketing Era"], ans:0,
+    en:"In the Production Era (Industrial Revolution), demand exceeded supply so companies focused only on producing as much as possible.",
+    ar:"في عصر الإنتاج (Production Era) كان الطلب أكبر من العرض، فلم تحتاج الشركات للتسويق." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"TV sets are an example of ________ shopping products, where consumers perceive quality as very similar and choose the lowest price.",
+    opts:["Heterogeneous","Homogenous","Specialty","Unsought"], ans:1,
+    en:"Homogenous shopping products (e.g., TV sets) are perceived as similar in quality, so buyers pick the lowest price.",
+    ar:"أجهزة التلفزيون مثال على سلع التسوق المتجانسة (Homogenous) حيث يختار العميل السعر الأقل لتشابه الجودة." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Unbranded, plainly packaged products sold at lower prices due to lower packaging and advertising costs (e.g., toilet paper, plastic bags) are called:",
+    opts:["Specialty products","Unsought products","Generic products","Durable goods"], ans:2,
+    en:"Generic products are unbranded, plainly packaged, and cheaper because of lower packaging & advertising costs.",
+    ar:"المنتجات العامة (Generic products) بدون علامة تجارية وتغليفها بسيط وسعرها أقل." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Hotels charging lower prices during off-seasons is a direct result of which service characteristic?",
+    opts:["Intangibility","Inseparability","Variability","Perishability"], ans:3,
+    en:"Perishability: services cannot be stored for later sales or use, so hotels cut prices in off-seasons.",
+    ar:"القابلية للفناء (Perishability) تعني عدم إمكانية تخزين الخدمة، ولذلك تخفض الفنادق أسعارها خارج الموسم." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Setting a HIGH introductory price for a new product and then gradually reducing it to attract subsequent market layers is called:",
+    opts:["Market penetration pricing","Market skimming pricing","Fair pricing","Price pack pricing"], ans:1,
+    en:"Market skimming starts with a high introductory price and gradually reduces it for subsequent market layers.",
+    ar:"تسعير كشط السوق (Market skimming) يبدأ بسعر مرتفع ثم يُخفض تدريجياً لجذب الشرائح التالية." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Which sales promotion tool is the MOST effective and MOST expensive, and is most suitable for new products?",
+    opts:["Coupons","Premiums","Samples","Price packs"], ans:2,
+    en:"Samples (offers for trial) are the most effective and most expensive sales promotion tool, ideal for new products.",
+    ar:"العينات المجانية (Samples) هي الأكثر فاعلية والأكثر تكلفة في تنشيط المبيعات وتناسب المنتجات الجديدة." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"MCQ",
+    q:"Paid, non-personal communication made by an identified sponsor to persuade the customer to buy a product is the definition of:",
+    opts:["Personal selling","Public relations","Sales promotion","Advertising"], ans:3,
+    en:"Advertising is paid, non-personal communication made by an identified sponsor to persuade customers.",
+    ar:"الإعلان (Advertising) هو اتصال غير شخصي مدفوع الأجر من جهة معروفة لإقناع العميل بالشراء." },
+
+  // ===================== 20 TRUE / FALSE QUESTIONS =====================
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"TF",
+    q:"Revenues, expenses, profits, and losses appear in the Income Statement (Statement of Profits and Losses).",
+    opts:["True","False"], ans:0,
+    en:"True — All four appear in the Income Statement.",
+    ar:"صح — تظهر الإيرادات والمصروفات والأرباح والخسائر جميعها في قائمة الدخل." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"TF",
+    q:"Architectural innovation is the highest form of innovation and replaces an existing industry with something entirely new, such as Amazon and Netflix.",
+    opts:["True","False"], ans:1,
+    en:"False — That is Radical Innovation. Architectural innovation keeps the same component parts grouped differently (e.g., networked computers).",
+    ar:"خطأ — هذا تعريف الابتكار الجذري (Radical Innovation)، أما المعماري فيجمع نفس المكونات بطريقة مختلفة." },
+  { ch:"Ch1", chName:"Chapter 1 — Introduction", type:"TF",
+    q:"All people share the same basic needs, such as food, water, and shelter.",
+    opts:["True","False"], ans:0,
+    en:"True — Basic needs are shared by all people; only wants differ.",
+    ar:"صح — يشترك جميع البشر في نفس الحاجات الأساسية، وإنما تختلف الرغبات فقط." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"TF",
+    q:"In corporations, ownership is separated from management because stockholders elect the Board of Directors.",
+    opts:["True","False"], ans:0,
+    en:"True — Ownership (stockholders) is separated from management (Board of Directors & CEO).",
+    ar:"صح — في الشركات المساهمة تنفصل الملكية عن الإدارة." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"TF",
+    q:"Land is considered the most important factor of production because countries rich in natural resources are always the richest.",
+    opts:["True","False"], ans:1,
+    en:"False — Entrepreneurship and Knowledge are the most important (Russia has rich land yet isn't rich; Japan has poor land yet is very rich).",
+    ar:"خطأ — أهم عاملين هما ريادة الأعمال والمعرفة (مثال روسيا واليابان)." },
+  { ch:"Ch2", chName:"Chapter 2 — Environment", type:"TF",
+    q:"The task environment represents the second layer of the external environment and has only an indirect influence on the business.",
+    opts:["True","False"], ans:1,
+    en:"False — The Task Environment is the FIRST layer of the external environment and has a DIRECT influence.",
+    ar:"خطأ — بيئة المهام هي الطبقة الأولى للبيئة الخارجية ولها تأثير مباشر." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"TF",
+    q:"Moral management aims at maximizing profits even if doing so violates legal standards or employee welfare.",
+    opts:["True","False"], ans:1,
+    en:"False — That describes Immoral Management. Moral management maximizes profits WITHIN ethical standards.",
+    ar:"خطأ — هذا تعريف الإدارة غير الأخلاقية (Immoral)، أما الأخلاقية فتعظّم الأرباح في حدود الأخلاق." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"TF",
+    q:"The return to debt holders is interest, whereas the return to stockholders takes the form of dividends and capital gains.",
+    opts:["True","False"], ans:0,
+    en:"True — Debt holders earn interest; stockholders earn dividends and capital gains.",
+    ar:"صح — الدائنون يحصلون على فائدة، والمساهمون على توزيعات أرباح وأرباح رأسمالية." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"TF",
+    q:"Under the Accommodative stance, a firm meets only the minimum legal requirements and nothing more.",
+    opts:["True","False"], ans:1,
+    en:"False — Meeting only minimum legal requirements is the Defensive stance. Accommodative meets MORE than legal minimums if asked.",
+    ar:"خطأ — الاكتفاء بالحد الأدنى القانوني هو الموقف الدفاعي (Defensive)، أما التكيّفي فيقدم أكثر لو طُلب منه." },
+  { ch:"Ch5", chName:"Chapter 5 — Ethics & SR", type:"TF",
+    q:"Providing tax incentives for organizations that open training facilities for the unemployed is an example of indirect government regulation.",
+    opts:["True","False"], ans:0,
+    en:"True — Tax incentives are the exact slide example of indirect government regulation.",
+    ar:"صح — الحوافز الضريبية لتدريب العاطلين مثال مباشر على التنظيم الحكومي غير المباشر." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"TF",
+    q:"Promotion as an internal recruiting source involves an increase in salary, position responsibilities, status, and benefits.",
+    opts:["True","False"], ans:0,
+    en:"True — Promotion increases all four: salary, responsibilities, status, and benefits.",
+    ar:"صح — الترقية تتضمن زيادة في الراتب والمسؤوليات والمكانة والمزايا." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"TF",
+    q:"In small and medium organizations, job analysis must only be conducted by a specialized 'Job Analyst.'",
+    opts:["True","False"], ans:1,
+    en:"False — In small & medium firms, ANY employee in the HR department can conduct job analysis (specialized Job Analysts are in large organizations).",
+    ar:"خطأ — في الشركات الصغيرة والمتوسطة يمكن لأي موظف موارد بشرية إجراء تحليل الوظائف (المحلل المتخصص في الشركات الكبرى فقط)." },
+  { ch:"Ch6", chName:"Chapter 6 — HRM", type:"TF",
+    q:"Piece work systems pay wages based on the number of units produced.",
+    opts:["True","False"], ans:0,
+    en:"True — Piece work systems pay per unit produced.",
+    ar:"صح — نظام الأجر بالقطعة يدفع الأجر حسب عدد الوحدات المنتجة." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"TF",
+    q:"The production function is exercised only in goods-oriented manufacturing businesses and not in service-oriented organizations like banks or hospitals.",
+    opts:["True","False"], ans:1,
+    en:"False — Production is exercised in ALL business organizations, both goods-oriented and service-oriented (banks, healthcare, transport, education).",
+    ar:"خطأ — تُمارَس وظيفة الإنتاج في جميع الشركات سواء للسلع أو للخدمات كالبنوك والمستشفيات." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"TF",
+    q:"Planning for product quality takes place when the product is still in the design stage.",
+    opts:["True","False"], ans:0,
+    en:"True — Quality planning starts while the product is still in the design stage.",
+    ar:"صح — يبدأ تخطيط الجودة والمنتج ما زال في مرحلة التصميم." },
+  { ch:"Ch7", chName:"Chapter 7 — Production", type:"TF",
+    q:"Module layout is used when teams of workers combine together to produce complex finished units, such as micro-chips.",
+    opts:["True","False"], ans:0,
+    en:"True — Module layout uses teams producing complex units like micro-chips.",
+    ar:"صح — الترتيب المعياري (Module layout) يُستخدم لإنتاج وحدات معقدة مثل الرقائق الإلكترونية." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"TF",
+    q:"The Marketing Concept focuses on three orientations: customer orientation, service orientation, and profit orientation.",
+    opts:["True","False"], ans:0,
+    en:"True — Those are the exact three pillars of the Marketing Concept.",
+    ar:"صح — ركائز المفهوم التسويقي الثلاث هي: التوجه بالعميل، والخدمة، والربح." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"TF",
+    q:"Indirect distribution channels give the business more control over distribution than direct distribution channels.",
+    opts:["True","False"], ans:1,
+    en:"False — DIRECT distribution gives MORE control; indirect channels give LESS control.",
+    ar:"خطأ — القنوات المباشرة هي التي تعطي تحكماً أكبر، أما غير المباشرة فتحكمها أقل." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"TF",
+    q:"Toys offered in a McDonald's Happy Meal are an example of Premiums in sales promotion.",
+    opts:["True","False"], ans:0,
+    en:"True — Premiums are goods offered free or at low cost, like Happy Meal toys.",
+    ar:"صح — الألعاب مع وجبة ماكدونالدز مثال مباشر على الهدايا الترويجية (Premiums)." },
+  { ch:"Ch8", chName:"Chapter 8 — Marketing", type:"TF",
+    q:"Public relations is generally more believable when compared with advertisements, though it is often misused by companies.",
+    opts:["True","False"], ans:0,
+    en:"True — PR is more believable than ads, though often misused by companies.",
+    ar:"صح — العلاقات العامة أكثر مصداقية من الإعلانات ولكن قد يُساء استخدامها أحياناً." }
+];
+
+let mode = 'exam';
+let scope = 'ALL';
+let activeQs = [];
+let answers = {};
+let flags = {};
+let curIdx = 0;
+let secondsLeft = 7200; // 2 hours
+let timerId = null;
+let paused = false;
+
+function selectMode(m) {
+  mode = m;
+  document.getElementById('modeExam').classList.toggle('active', m === 'exam');
+  document.getElementById('modeStudy').classList.toggle('active', m === 'study');
+}
+
+function selectScope(sc, el) {
+  scope = sc;
+  document.querySelectorAll('#scopeChips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function startQuiz() {
+  activeQs = QUESTIONS.filter(q => scope === 'ALL' || q.ch === scope).map((q, i) => ({...q, origIdx: i}));
+  if (document.getElementById('shuffleChk').checked) {
+    for (let i = activeQs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [activeQs[i], activeQs[j]] = [activeQs[j], activeQs[i]];
+    }
+  }
+  answers = {};
+  flags = {};
+  curIdx = 0;
+  secondsLeft = scope === 'ALL' ? 7200 : Math.max(900, activeQs.length * 105);
+  paused = false;
+
+  document.getElementById('setupScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('quizScreen').classList.remove('hidden');
+  document.getElementById('timerBox').classList.remove('hidden');
+
+  buildPalette();
+  renderQuestion();
+  startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerId);
+  updateTimerUI();
+  timerId = setInterval(() => {
+    if (paused) return;
+    secondsLeft--;
+    updateTimerUI();
+    if (secondsLeft <= 0) {
+      clearInterval(timerId);
+      submitExam();
+    }
+  }, 1000);
+}
+
+function updateTimerUI() {
+  const h = String(Math.floor(secondsLeft / 3600)).padStart(2, '0');
+  const m = String(Math.floor((secondsLeft % 3600) / 60)).padStart(2, '0');
+  const s = String(secondsLeft % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${h}:${m}:${s}`;
+  el.className = 'timer' + (secondsLeft < 300 ? ' danger' : secondsLeft < 900 ? ' warn' : '');
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById('pauseBtn').textContent = paused ? 'Resume' : 'Pause';
+}
+
+function buildPalette() {
+  const grid = document.getElementById('navGrid');
+  grid.innerHTML = '';
+  activeQs.forEach((_, idx) => {
+    const b = document.createElement('button');
+    b.className = 'nav-dot';
+    b.textContent = idx + 1;
+    b.onclick = () => { curIdx = idx; renderQuestion(); };
+    grid.appendChild(b);
+  });
+  updatePalette();
+}
+
+function updatePalette() {
+  const dots = document.querySelectorAll('#navGrid .nav-dot');
+  let ansCount = 0;
+  dots.forEach((d, idx) => {
+    d.className = 'nav-dot';
+    const hasAns = answers[idx] !== undefined;
+    if (hasAns) ansCount++;
+    if (mode === 'study' && hasAns) {
+      d.classList.add(answers[idx] === activeQs[idx].ans ? 'res-ok' : 'res-bad');
+    } else if (flags[idx]) {
+      d.classList.add('flagged');
+    } else if (hasAns) {
+      d.classList.add('answered');
+    }
+    if (idx === curIdx) d.classList.add('current');
+  });
+  document.getElementById('answeredCount').textContent = `${ansCount} / ${activeQs.length}`;
+  document.getElementById('progFill').style.width = `${(ansCount / activeQs.length) * 100}%`;
+}
+
+function renderQuestion() {
+  const q = activeQs[curIdx];
+  document.getElementById('qChapter').textContent = q.chName;
+  const typeEl = document.getElementById('qType');
+  typeEl.textContent = q.type === 'MCQ' ? 'Multiple Choice' : 'True / False';
+  typeEl.className = 'pill' + (q.type === 'TF' ? ' tf' : '');
+  document.getElementById('qCounter').textContent = `Question ${curIdx + 1} of ${activeQs.length}`;
+  document.getElementById('qText').textContent = `${curIdx + 1}. ${q.q}`;
+
+  const flagBtn = document.getElementById('flagBtn');
+  flagBtn.textContent = flags[curIdx] ? '⚑ Unflag' : '⚑ Flag for Review';
+
+  const box = document.getElementById('optionsBox');
+  box.innerHTML = '';
+  const letters = q.type === 'TF' ? ['T', 'F'] : ['A', 'B', 'C', 'D'];
+  const chosen = answers[curIdx];
+  const locked = (mode === 'study' && chosen !== undefined);
+
+  q.opts.forEach((optText, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt' + (locked ? ' locked' : '');
+    if (chosen === i) btn.classList.add('selected');
+    if (locked) {
+      if (i === q.ans) btn.classList.add('correct');
+      else if (chosen === i) btn.classList.add('wrong');
+    }
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span>${optText}</span>`;
+    btn.onclick = () => pickOption(i);
+    box.appendChild(btn);
+  });
+
+  const expBox = document.getElementById('explainBox');
+  if (locked) {
+    const isRight = chosen === q.ans;
+    expBox.className = 'explain-box show' + (isRight ? '' : ' wrong-box');
+    document.getElementById('explainEn').textContent = (isRight ? '✅ Correct! ' : '❌ Incorrect. ') + q.en;
+    document.getElementById('explainAr').textContent = q.ar;
+  } else {
+    expBox.className = 'explain-box';
+  }
+  updatePalette();
+}
+
+function pickOption(i) {
+  if (mode === 'study' && answers[curIdx] !== undefined) return;
+  answers[curIdx] = i;
+  renderQuestion();
+}
+
+function prevQ() { if (curIdx > 0) { curIdx--; renderQuestion(); } }
+function nextQ() { if (curIdx < activeQs.length - 1) { curIdx++; renderQuestion(); } }
+function toggleFlag() { flags[curIdx] = !flags[curIdx]; renderQuestion(); }
+
+function confirmSubmit() {
+  const answered = Object.keys(answers).length;
+  const rem = activeQs.length - answered;
+  if (rem > 0 && !confirm(`You still have ${rem} unanswered question(s). Submit and grade now?`)) return;
+  submitExam();
+}
+
+function submitExam() {
+  clearInterval(timerId);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('timerBox').classList.add('hidden');
+  document.getElementById('resultScreen').classList.remove('hidden');
+
+  let correct = 0;
+  const byChap = {};
+  activeQs.forEach((q, idx) => {
+    if (!byChap[q.chName]) byChap[q.chName] = { ok: 0, tot: 0 };
+    byChap[q.chName].tot++;
+    if (answers[idx] === q.ans) { correct++; byChap[q.chName].ok++; }
+  });
+
+  const pct = Math.round((correct / activeQs.length) * 100);
+  document.getElementById('finalScore').textContent = `${correct} / ${activeQs.length} (${pct}%)`;
+  const grade = pct >= 90 ? '🏆 Excellent (A+)' : pct >= 80 ? '🌟 Very Good (A/B+)' : pct >= 70 ? '👍 Good (B)' : pct >= 60 ? '✅ Pass (C)' : '📚 Keep Studying — Review Wrong Answers Below!';
+  document.getElementById('finalGradeText').textContent = grade;
+
+  const statsEl = document.getElementById('chapStats');
+  statsEl.innerHTML = '';
+  Object.entries(byChap).forEach(([name, st]) => {
+    const p = Math.round((st.ok / st.tot) * 100);
+    const col = p >= 75 ? 'var(--green)' : p >= 50 ? 'var(--amber)' : 'var(--red)';
+    statsEl.innerHTML += `<div class="stat-box"><h4>${name}</h4><div class="val" style="color:${col}">${st.ok} / ${st.tot} (${p}%)</div></div>`;
+  });
+
+  filterReview('all');
+}
+
+function filterReview(which) {
+  const list = document.getElementById('reviewList');
+  list.innerHTML = '';
+  activeQs.forEach((q, idx) => {
+    const chosen = answers[idx];
+    const ok = chosen === q.ans;
+    if (which === 'wrong' && ok) return;
+    const chosenTxt = chosen !== undefined ? q.opts[chosen] : 'No Answer';
+    const rightTxt = q.opts[q.ans];
+    list.innerHTML += `
+      <div class="review-item ${ok ? 'is-ok' : 'is-wrong'}">
+        <div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap">
+          <span class="pill">${q.chName} • ${q.type}</span>
+          <strong style="color:${ok ? 'var(--green)' : 'var(--red)'}">${ok ? '✅ Correct' : '❌ Wrong'}</strong>
+        </div>
+        <div style="font-weight:700;font-size:16px;margin-bottom:8px">${idx + 1}. ${q.q}</div>
+        <div style="font-size:14px;color:var(--muted)">Your Answer: <strong style="color:${ok ? 'var(--green)' : 'var(--red)'}">${chosenTxt}</strong> &nbsp;|&nbsp; Correct Answer: <strong style="color:var(--green)">${rightTxt}</strong></div>
+        <div style="margin-top:8px;font-size:14px;color:#cbd5e1">${q.en}</div>
+        <div class="explain-ar">${q.ar}</div>
+      </div>`;
+  });
+  if (!list.innerHTML) {
+    list.innerHTML = `<div class="review-item is-ok" style="text-align:center;font-weight:700;color:var(--green)">🎉 Perfect Score! Zero wrong answers!</div>`;
+  }
+}
+
+function resetToSetup() {
+  clearInterval(timerId);
+  document.getElementById('quizScreen').classList.add('hidden');
+  document.getElementById('resultScreen').classList.add('hidden');
+  document.getElementById('timerBox').classList.add('hidden');
+  document.getElementById('setupScreen').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
